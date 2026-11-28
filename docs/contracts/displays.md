@@ -98,7 +98,9 @@ runs when no output leaves and the panel stays put.
    stayed open takes keyboard focus again when the transaction ends, and shows the
    dismiss surface again on any output that did not leave.
 
-A missing acknowledgment after 2.5 s aborts. No rule is dispatched. A mode action on
+A missing acknowledgment after 2.5 s aborts. No rule is dispatched. The preview stays
+with a fresh 12-second countdown, as after any other failed preparation, so a countdown
+tick at zero cannot re-request the aborted evacuation. A mode action on
 the proxy probes the bridge every 30 ms during this window, so the request is not left
 waiting for the general panel poll.
 

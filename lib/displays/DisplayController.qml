@@ -683,6 +683,11 @@ Item {
     pendingRevertFocusTarget = ""
     pendingRevertActivateLua = ""
     previewBusy = false
+    // The countdown that asked for the revert is still running at zero. Without
+    // a fresh interval, every later tick re-requests this failed evacuation.
+    previewSeconds = 12
+    previewObservedSignature = monitorSignature()
+    previewCountdown.restart()
     reportError("Could not safely close Station before restoring the saved display layout.")
     if (panelWanted && origin) {
       retainPanel(origin)

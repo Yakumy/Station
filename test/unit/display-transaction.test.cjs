@@ -367,3 +367,14 @@ test('a revert evacuation timeout resumes the countdown instead of re-requesting
   assert.equal(c.previewCountdown.running, true, 'a tick at zero must not re-request the evacuation');
 });
 
+
+test('a config reload clears runtime binds but keeps approved replacements', () => {
+  const h = harness(), c = h.c;
+  c.config.approvedReplacements = ['SUPER+CTRL+T'];
+  c.persisted.appliedBinds = ['SUPER + code:10', 'SUPER + SHIFT + code:10'];
+  h.event('configreloaded', '');
+  h.drain();
+  assert.deepEqual(copy(c.persisted.appliedBinds), [], 'runtime binds die with the reload');
+  assert.deepEqual(copy(c.config.approvedReplacements), ['SUPER+CTRL+T'],
+    'an approval is durable user intent and survives the reload');
+});
