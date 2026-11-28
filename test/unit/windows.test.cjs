@@ -129,7 +129,7 @@ test('bar gap sync writes runtime rules only for Transparent bars and undoes the
     'eDP-1': { enabled: true, position: 'top', background: 'solid' } };
   const sent = [];
   const c = { active: true, windowValues: { outerGap: 20 }, gapRuled: {}, Windows: W, pillGap: 7,
-    displays: [{ name: 'DP-1' }, { name: 'eDP-1' }, { name: 'HDMI-A-1', disabled: true }],
+    displays: [{ name: 'DP-1', enabled: true }, { name: 'eDP-1', enabled: true }, { name: 'HDMI-A-1', enabled: false }],
     monitorBar: name => bars[name], evalLua: lua => sent.push(lua) };
   const sync = qmlFunction(source, 'syncBarGaps', c);
   sync();

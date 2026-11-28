@@ -41,7 +41,8 @@ Item {
     var bars = {}
     var only = []
     displays.forEach(function(display) {
-      if (display.disabled) return
+      // Draft rows carry `enabled`; a disabled output's remembered bar does not count.
+      if (display.enabled === false) return
       var bar = monitorBar(display.name)
       bars[display.name] = bar
       if ((bar.enabled && (bar.background === "transparent" || bar.style === "pill")) || gapRuled[display.name]) only.push(display.name)
@@ -58,6 +59,7 @@ Item {
 
   function barBlurWanted() {
     return displays.some(function(display) {
+      if (display.enabled === false) return false
       var bar = monitorBar(display.name)
       return bar.enabled && bar.background === "blur"
     })

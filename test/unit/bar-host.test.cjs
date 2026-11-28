@@ -181,6 +181,44 @@ test('bar blur respects global compositor settings', () => {
   assert.equal(saves, 0);
 });
 
+test('a disabled output\'s remembered Blur bar does not hold global blur on', () => {
+  const scripts = [];
+  const context = {
+    // The draft carries `enabled`; DP-2 is switched off while its bar row stays.
+    displays: [{ name: 'DP-1', enabled: true }, { name: 'DP-2', enabled: false }],
+    config: { bars: {
+      'DP-1': { enabled: true, position: 'top', width: 100, height: 0, background: 'solid' },
+      'DP-2': { enabled: true, position: 'top', width: 100, height: 0, background: 'blur' },
+    } },
+    persisted: { barBlurLease: null },
+    shell: null,
+    barBlurSyncQueued: false,
+    clearLegacyLease() { if (context.persisted.barBlurLease) { context.persisted.barBlurLease = null; context.saveState(); } },
+    parseJson(raw, fallback) { try { return JSON.parse(raw); } catch { return fallback; } },
+    saveState() {},
+    evalLua(script) { scripts.push(script); },
+    Hypr: require('../../lib/platform/Hypr.js'),
+    Qt: { callLater(fn) { fn(); } },
+  };
+  context.barSettings = { monitorBar: name => context.config.bars[name] };
+  context.monitorBar = qmlFunction(service, 'monitorBar', context);
+  context.barBlurWanted = qmlFunction(service, 'barBlurWanted', context);
+  const finishProbe = qmlFunction(service, 'finishBarBlurProbe', context);
+  context.blurPasses = 3;
+  context.forcedBlur = null;
+  // Global blur is off and only the disabled output's bar wants it: nothing changes.
+  assert.equal(context.barBlurWanted(), false);
+  finishProbe(0, '{"bool":false}\n{"int":8}\n{"int":1}');
+  assert.doesNotMatch(scripts.at(-1) || '', /station_bar_blur_rule:set_enabled\(true\)/);
+  assert.doesNotMatch(scripts.at(-1) || '', /no_blur = true/);
+  assert.equal(context.forcedBlur, null);
+  // The enabled output's Blur bar still turns it on.
+  context.config.bars['DP-1'].background = 'blur';
+  assert.equal(context.barBlurWanted(), true);
+  finishProbe(0, '{"bool":false}\n{"int":8}\n{"int":1}');
+  assert.match(scripts.at(-1), /blur = \{ enabled = true, passes = 3 \}/);
+});
+
 
 test('a monitor without a Station row shows the host bar background', () => {
   const BarModel = require('../../lib/bars/omarchy/BarModel.js');
