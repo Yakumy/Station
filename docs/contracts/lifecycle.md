@@ -38,6 +38,9 @@ detached fixed script with validated positional arguments:
    stop. This is a restart.
 3. Otherwise restore only the leased widgets. Each widget command retries, and a widget
    that still fails does not stop the remaining steps.
+   Then, when Station hosted the user's own bar and `shell.json` has no `bar.id`, select
+   that bar again with `omarchy plugin enable`. Disabling a bar plugin deletes `bar.id`,
+   which alone would show Omarchy's default bar. A bar chosen since is left alone.
 4. Neutralize the current marked block by changing `disabled = true` to `false` and
    clearing `mirror`, with a backup and an atomic replace. Geometry stays. Single and
    Mirror do not outlive the plugin.

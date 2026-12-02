@@ -3,7 +3,7 @@
   <h1>All Displays, One flow.</h1>
   <p>
     <a href="https://omarchy.org"><img src="https://img.shields.io/badge/Omarchy-4.5-A6B465?style=flat-square" alt="Omarchy 4.5"></a>
-    <a href="manifest.json"><img src="https://img.shields.io/badge/Station-4.5.4-A6B465?style=flat-square" alt="Station 4.5.4"></a>
+    <a href="manifest.json"><img src="https://img.shields.io/badge/Station-4.6.0-A6B465?style=flat-square" alt="Station 4.6.0"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-A6B465?style=flat-square" alt="Apache 2.0 license"></a>
     <a href="https://github.com/Yakumy/Station/stargazers"><img src="https://img.shields.io/github/stars/Yakumy/Station?style=flat-square&color=A6B465" alt="GitHub stars"></a>
   </p>
@@ -134,7 +134,12 @@ direction. It works in Station mode.
 
 ![Bar tab](docs/assets/readme/bar-tab.gif)
 
-Every monitor gets its own bar. Select a monitor to show or hide its bar, move it to
+If you use a bar of your own (a clone of Omarchy's bar, or another bar plugin), Station
+keeps it: your bar runs as it is, with Station's logo added to it. Station's own
+per-monitor bars are then off. Turn them on, or off again, with **Use Station's
+per-monitor bars** in Settings. Removing Station selects your bar again.
+
+With Station's bars on, every monitor gets its own bar. Select a monitor to show or hide its bar, move it to
 any edge with the arrows, and set its content size, height, width, background and
 style. You can also drag a bar's free area toward another
 edge, drag any widget (Station's logo and its indicator, each on its own) to a new place, and pull one off the bar to

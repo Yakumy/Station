@@ -15,6 +15,31 @@ count toward Pill backgrounds, minimum width, and maximum content size. Widgets 
 render inside a tray widget that provides a `sectionHost`. Station needs Omarchy 4.5 or
 later.
 
+## A hosted bar
+
+Omarchy loads the service of a plugin with the `bar` kind only while that plugin is the
+selected bar, and enabling one replaces `bar.id`. So Station stays selected, and can run
+another bar whole in place of its own:
+
+- `shell.json`'s `bar.stationHost` names it: a plugin id, `omarchy.bar`, or `""` for
+  Station's per-monitor bars. `Bar.qml` loads that bar's entry, gives it what the shell
+  gave Station (`omarchyPath`, `shell`, `manifest`, both registries, `barConfig`) and
+  passes on what the shell asks of its bar. A bar that fails to load, or is not
+  installed, gives way to Station's bars.
+- The first start that finds no key writes it: `""` when Station has saved monitor rows,
+  the one other third-party bar when exactly one is installed, else `""`. Until then
+  Station's bars show. A named bar that is no longer installed becomes `""`.
+- Settings' **Use Station's per-monitor bars** writes `""`, or the user's bar, or
+  `omarchy.bar` without one.
+- While a bar is hosted, Station's logo is a saved layout row, added after the Omarchy
+  menu when missing, because a bar draws only saved rows. The user's bar places and drags
+  it as any widget. Station's bars remove the row again.
+- While a bar is hosted, Station writes no `bar.monitors` row, `bar.position` or
+  `bar.id`, takes no Bar tab edit (`"hosted"`), and applies no gap or blur rule. Leaving
+  Station's bars reloads Hyprland once to clear those rules.
+- The hosted bar gets Station's capability-scoped shell, so a third-party widget's service
+  lookup is limited as on Station's bar ([Widget services](../widget-services.md)).
+
 ## Dragging
 
 Dragging follows Omarchy's bar. A widget dragged past a small threshold lifts out, however

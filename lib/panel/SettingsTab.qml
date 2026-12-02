@@ -73,6 +73,20 @@ Column {
   }
 
   PlainToggleRow {
+    objectName: "stationBarsToggle"
+    label: "Use Station's per-monitor bars"
+    checked: !!settingsTab.service && !settingsTab.service.hostBar
+    onClicked: if (settingsTab.service)
+      settingsTab.service.setSetting("hostBar", checked)
+  }
+  Item { width: 1; height: settingsTab.tokens.space2 }
+  Ui.PanelSeparator {
+    width: settingsTab.width - settingsTab.inset * 2
+    x: settingsTab.inset
+    foreground: Commons.Color.popups.text
+  }
+
+  PlainToggleRow {
     label: "Show Omarchy Display Icon"
     checked: !!settingsTab.service && !settingsTab.service.config.hideDisplay
       && settingsTab.service.displayWidgetEnabled !== false
