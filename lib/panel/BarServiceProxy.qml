@@ -36,6 +36,7 @@ QtObject {
   readonly property int rememberedTab: snapshot ? snapshot.rememberedTab : 0
   readonly property string rememberedDisplayName: snapshot ? snapshot.rememberedDisplayName : ""
   readonly property var displayWidgetEnabled: snapshot ? snapshot.displayWidgetEnabled : null
+  readonly property string hostBar: snapshot && snapshot.hostBar ? snapshot.hostBar : ""
   readonly property var workspaceWidgetEnabled: snapshot ? snapshot.workspaceWidgetEnabled : null
   readonly property var manifest: ({ version: snapshot ? snapshot.pluginVersion : "" })
 

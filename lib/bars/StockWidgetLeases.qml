@@ -13,6 +13,8 @@ Item {
   property var persisted: ({})
   property var saveState: null
   property var enqueue: null
+  // Receives each plugin list read from the shell.
+  property var listed: null
 
   property int stockDisableAttempts: 0
   property int displayDisableAttempts: 0
@@ -140,6 +142,7 @@ Item {
   function handleStockPlugins(raw) {
     var list = parseJson(raw, [])
     var changed = false
+    if (Array.isArray(list) && list.length && typeof listed === "function") listed(list)
     var displayEntry = list.find(function(item) { return item.id === "omarchy.monitor" })
     var workspaceEntry = list.find(function(item) { return item.id === "omarchy.workspaces" })
     if (displayEntry) displayWidgetEnabled = !!displayEntry.enabled

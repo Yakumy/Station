@@ -79,6 +79,7 @@ Item {
   readonly property var workspaceMap: workspaceData.mapping
   readonly property alias bindStatuses: keybindings.bindStatuses
   readonly property alias displayWidgetEnabled: leases.displayWidgetEnabled
+  readonly property string hostBar: barSettings.hostBar || ""
   readonly property alias workspaceWidgetEnabled: leases.workspaceWidgetEnabled
   readonly property alias windowSettingsBusy: windowSettings.windowSettingsBusy
   readonly property var colorMatch: colorMatchController.snapshot
@@ -182,6 +183,7 @@ Item {
     persisted: root.persisted
     saveState: function() { store.saveState() }
     enqueue: function(command, done) { compositor.enqueue(command, done) }
+    listed: function(plugins) { barSettings.chooseHostBar(plugins) }
   }
   Displays.ScreenRecovery {
     id: screenRecovery
@@ -203,7 +205,7 @@ Item {
   }
   Bars.BarLayerSync {
     id: barLayers
-    active: root.started && root.configLoaded
+    active: root.started && root.configLoaded && barSettings.ownBar
     displays: root.displayDraft
     monitorBar: function(name) { return barSettings.monitorBar(name) }
     windowValues: root.config.windows || ({})
@@ -233,6 +235,9 @@ Item {
       panel.setPanelTransferUntil(Date.now() + 3000)
     }
     requestLayerSync: function() { barLayers.syncBarBlur(); barLayers.syncBarGaps() }
+    // Station's runtime gap and blur rules belong to its own bars. A reload clears them,
+    // and BarLayerSync applies them again when the bars return.
+    onOwnBarChanged: if (!ownBar && root.started) Quickshell.execDetached(["hyprctl", "reload"])
   }
   WindowsUi.WindowSettingsController {
     id: windowSettings
@@ -585,6 +590,10 @@ Item {
       leases.displayVisibilityChanged(config.hideDisplay)
       return "ok"
     }
+    if (name === "hostBar") {
+      if (panelWanted) panel.panelTransferUntil = Date.now() + 3000
+      return barSettings.setHostBar(!!value)
+    }
     if (name === "panelPosition") {
       if (["bar-landscape", "bar-portrait", "center-landscape"].indexOf(value) === -1) return "invalid"
       config.panelPosition = value
@@ -792,7 +801,7 @@ Item {
 
   Component.onDestruction: {
     BarBridge.clear(barBridge)
-    Quickshell.execDetached(Recovery.cleanupCommand(stateDir, monitorsPath, persisted.stockLease, persisted.displayLease, workspaceAuthorityPath, colorTogglePath))
+    Quickshell.execDetached(Recovery.cleanupCommand(stateDir, monitorsPath, persisted.stockLease, persisted.displayLease, workspaceAuthorityPath, colorTogglePath, hostBar))
   }
 
   // Connector -> block, and every block Omarchy has handed out, as its bar reads it.
@@ -862,6 +871,6 @@ Item {
       stockLease: root.persisted.stockLease, stockDisableAttempts: leases.stockDisableAttempts,
       stockDisableRunning: leases.stockDisableRunning, displayLease: root.persisted.displayLease,
       displayDisableAttempts: leases.displayDisableAttempts, displayDisableRunning: leases.displayDisableRunning,
-      displayWidgetEnabled: root.displayWidgetEnabled }) }
+      displayWidgetEnabled: root.displayWidgetEnabled, hostBar: root.hostBar }) }
   }
 }

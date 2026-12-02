@@ -146,6 +146,7 @@ Ui.Panel {
 
   QtObject {
     id: barTabPort
+    readonly property string hostBar: root.service && root.service.hostBar ? root.service.hostBar : ""
     readonly property var displayDraft: root.service ? root.service.displayDraft : []
     function displayEnabled(name) { return root.service ? root.service.displayEnabled(name) : undefined }
     function monitorBar(name) { return root.service ? root.service.monitorBar(name) : undefined }
@@ -191,6 +192,7 @@ Ui.Panel {
     function acquireStockLeases() { return root.service ? root.service.acquireStockLeases() : undefined }
     readonly property var config: root.service ? root.service.config : ({})
     readonly property var displayWidgetEnabled: root.service ? root.service.displayWidgetEnabled : null
+    readonly property string hostBar: root.service && root.service.hostBar ? root.service.hostBar : ""
     function setSetting(name, value) { return root.service ? root.service.setSetting(name, value) : undefined }
     readonly property var workspaceWidgetEnabled: root.service ? root.service.workspaceWidgetEnabled : null
   }
