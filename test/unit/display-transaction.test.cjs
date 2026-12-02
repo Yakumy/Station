@@ -346,3 +346,35 @@ for (const mode of ['extend', 'mirror'])
     assert.equal(h.live().find(m => m.name === 'B').disabled, false);
     assert.equal(c.previewApplied.options.enabled.length, 2);
   });
+
+test('a revert evacuation timeout resumes the countdown instead of re-requesting forever', () => {
+  const h = harness(), c = h.c;
+  // Preview Single B with the panel moving A -> B; the saved layout stays Single A.
+  c.panelScreenName = 'A';
+  c.setModeValue('single', 'B'); h.drain();
+  c.config = Object.assign({}, c.config, { mode: 'single', singleTarget: 'A', enabled: ['A', 'B'] });
+  // The countdown expires and asks for a revert, but the panel never acknowledges
+  // the evacuation, so the 2.5 s barrier aborts.
+  c.previewSeconds = 0;
+  assert.equal(c.revertPreview('Preview timed out.'), 'started');
+  assert.equal(c.previewBusy, true);
+  assert.equal(c.panelEvacuationPurpose, 'revert');
+  c.panelEvacuationTimedOut();
+  h.drain('Could not safely close Station before restoring the saved display layout.');
+  assert.equal(c.state, 'previewing');
+  assert.equal(c.previewBusy, false);
+  assert.equal(c.previewSeconds, 12, 'the user gets a full confirmation interval again');
+  assert.equal(c.previewCountdown.running, true, 'a tick at zero must not re-request the evacuation');
+});
+
+
+test('a config reload clears runtime binds but keeps approved replacements', () => {
+  const h = harness(), c = h.c;
+  c.config.approvedReplacements = ['SUPER+CTRL+T'];
+  c.persisted.appliedBinds = ['SUPER + code:10', 'SUPER + SHIFT + code:10'];
+  h.event('configreloaded', '');
+  h.drain();
+  assert.deepEqual(copy(c.persisted.appliedBinds), [], 'runtime binds die with the reload');
+  assert.deepEqual(copy(c.config.approvedReplacements), ['SUPER+CTRL+T'],
+    'an approval is durable user intent and survives the reload');
+});

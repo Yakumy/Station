@@ -711,8 +711,9 @@ Item {
     }
     if (name === "configreloaded") {
       configGeneration += 1
+      // Runtime binds die with the reload; approved replacements are durable
+      // user intent in the config and stay.
       persisted.appliedBinds = []
-      config.approvedReplacements = []
       if (state === "applyingLayout") return
       if (state === "previewing") {
         displayController.abandonPreview("Display configuration reloaded; preview cancelled.")
