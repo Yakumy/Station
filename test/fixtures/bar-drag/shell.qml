@@ -724,9 +724,14 @@ ShellRoot {
       }, 10]
     ]), scenario("what Omarchy's shell asks of its bar answers for every monitor", [
       [function() {
-        ["cycleBackground", "debugBarGeometry", "hideBarWidget", "isBarWidgetOpen", "panelWidgetIdAt", "summonBarWidget", "barSizeFor"].forEach(function(name) {
+        ["cycleBackground", "debugBarGeometry", "hideBarWidget", "isBarWidgetOpen", "panelWidgetIdAt", "summonBarWidget", "barSizeFor", "drawn", "widgetSpans"].forEach(function(name) {
           root.check(typeof root.fullBar[name] === "function", name)
         })
+        // A shell restart holds its cover until every bar is drawn, and a clear
+        // bar's text color is checked behind the stretches that hold widgets.
+        root.check(root.fullBar.drawn() === true, "drawn once every bar holds its widgets")
+        var spans = root.fullBar.widgetSpans()
+        root.check(/^[01]\.\d\d-[01]\.\d\d(,[01]\.\d\d-[01]\.\d\d)*$/.test(spans), "widgetSpans: " + spans)
         root.same(Object.keys(root.fullBar.screenBarSizes).sort(), root.fullBar.instances.map(function(one) { return one.targetScreenName }).sort(), "screenBarSizes")
         root.check(root.fullBar.debugBarGeometry().length >= 2 * 6, "debugBarGeometry")
         root.check(root.fullBar.summonBarWidget("test.reel"), "summon")

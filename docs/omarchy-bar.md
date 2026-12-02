@@ -73,8 +73,9 @@ touches the bar, and before any release.
 height, width, content zoom, background and Pill style; one widget pool for both
 orientations, so a side change keeps an open panel; panels aligned to the bar's edges;
 a space between the monitor and a Pill, Solid or Blur bar;
-Station's own logo and indicator, which are not saved in the layout; and no blur, shadow or mixed color
-in the removal animation.
+Station's own logo and indicator, which are not saved in the layout; no blur, shadow or mixed color
+in the removal animation; and no mist gradient behind a clear bar whose wallpaper cannot hold
+contrast, where the text keeps the theme color instead.
 
 ### Station's own widgets
 

@@ -1,3 +1,20 @@
+# 4.5.4 — Omarchy's latest bar, and three fixes
+
+Saved settings stay as they are.
+
+- Follow Omarchy's latest bar: a shell restart waits until every monitor's bar is drawn
+  before it fades in, a clear bar checks its text color against the wallpaper behind
+  each widget, and a clear or blurred bar fills in while the Quake console is down.
+  Station keeps the theme's text color where Omarchy would add its mist gradient.
+- Show a monitor with no saved bar background as Omarchy 4.6 does: clear, unless the
+  older `transparent: false` setting asks for a solid bar.
+- Keep an approved replacement shortcut approved after the configuration reloads, instead
+  of showing it as a conflict again. Fixed by @Abolfazlrwm in #32.
+- Stop a bar on a switched-off monitor from keeping blur forced on. Fixed by @Abolfazlrwm
+  in #32.
+- Restart the display revert countdown when the panel cannot close in time, instead of
+  leaving it stuck at zero. Fixed by @Abolfazlrwm in #32.
+
 # 4.5.3 — Ready for Omarchy's newest bar
 
 Saved settings stay as they are.

@@ -1,14 +1,22 @@
 {
   "source": "https://github.com/omacom/omarchy",
   "branch": "quattro",
-  "commit": "6cf7a9324b423bfd28984d4f3d4f55c029832197",
-  "describe": "v4.6.0-rc1-64-g6cf7a932",
-  "reviewed": "2026-11-27",
+  "commit": "f0dc841c9926b495d07fe6abfa725425179f903f",
+  "describe": "v4.6.0-rc1-334-gf0dc841c9",
+  "reviewed": "2026-12-02",
   "files": {
-    "Bar.qml": "994768501c142af6697bc8043e0eeb79427bc1c69fd8ce03eb112286d91aebb8",
+    "Bar.qml": "c6de96efd2f7f52fe64e83c580a37b80a9f209560a3d6d0012f3c77d472986dd",
     "BarModel.js": "c54906d2e6ad196cfd22a8e4b9589d8fb5ed76f898d8b9b5e2a1593e0920236e"
   },
   "older": {
+    "v4.6.0-rc1-64-g6cf7a932": {
+      "Bar.qml": "994768501c142af6697bc8043e0eeb79427bc1c69fd8ce03eb112286d91aebb8",
+      "BarModel.js": "c54906d2e6ad196cfd22a8e4b9589d8fb5ed76f898d8b9b5e2a1593e0920236e"
+    },
+    "v4.6.0-rc1-275-ge785eec3a": {
+      "Bar.qml": "c06e209a512f44ab71b29705ec873488b6919bd9fd6f5671602af62068cf212e",
+      "BarModel.js": "c54906d2e6ad196cfd22a8e4b9589d8fb5ed76f898d8b9b5e2a1593e0920236e"
+    },
     "v4.5.0-rc1-1130-ge2799713": {
       "Bar.qml": "b28872b04ff5fd8866ba00f04c2aea1ed9a5df6e395e506843404fad2b9adce2",
       "BarModel.js": "c54906d2e6ad196cfd22a8e4b9589d8fb5ed76f898d8b9b5e2a1593e0920236e"

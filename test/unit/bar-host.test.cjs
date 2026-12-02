@@ -10,7 +10,7 @@ const contract = read('lib/panel/ServiceContract.js');
 
 test('4.0 manifest exposes the full bar alongside the widget and service', () => {
   const manifest = JSON.parse(read('manifest.json'));
-  assert.equal(manifest.version, '4.5.3');
+  assert.equal(manifest.version, '4.5.4');
   assert.deepEqual(manifest.kinds, ['bar', 'bar-widget', 'service']);
   assert.equal(manifest.entryPoints.bar, 'Bar.qml');
 });
@@ -226,8 +226,10 @@ test('a monitor without a Station row shows the host bar background', () => {
   assert.equal(BarModel.hostBackground({ background: 'glassy' }), 'blur');
   assert.equal(BarModel.hostBackground({ background: 'opaque' }), 'solid');
   assert.equal(BarModel.hostBackground({ transparent: true }), 'transparent');
-  assert.equal(BarModel.hostBackground({}), 'solid');
-  assert.equal(BarModel.hostBackground(null), 'solid');
+  // Omarchy 4.6: a missing background is none; only `transparent: false` is opaque.
+  assert.equal(BarModel.hostBackground({ transparent: false }), 'solid');
+  assert.equal(BarModel.hostBackground({}), 'transparent');
+  assert.equal(BarModel.hostBackground(null), 'transparent');
 
   const context = { config: { bars: {} }, shell: { barConfig: { bar: { position: 'left', background: 'none' } } } };
   const monitorBar = qmlFunction(service, 'monitorBar', context);

@@ -171,6 +171,15 @@ Item {
     instances = instances.filter(function(candidate) { return candidate && candidate !== instance })
   }
 
+  // A shell restart holds its cover until the bar is drawn (shell.qml
+  // desktopReady). Each monitor's bar is drawn as Omarchy's is; a monitor whose
+  // bar is turned off has nothing to draw, so it never holds the cover.
+  function drawn() {
+    return instances.every(function(instance) {
+      return !instance || !instance.targetScreen || instance.drawn()
+    })
+  }
+
   function closePeerPopouts(source) {
     for (var i = 0; i < instances.length; i++)
       if (instances[i] && instances[i] !== source) instances[i].closeActivePopout()
@@ -241,6 +250,13 @@ Item {
     var out = []
     for (var i = 0; i < instances.length; i++) out = out.concat(instances[i].debugBarGeometry())
     return out
+  }
+
+  // The stretches that hold widgets, as a clear bar's text color check is
+  // handed them. Each monitor's bar asks with its own; this is the focused one's.
+  function widgetSpans() {
+    var instance = preferredInstance()
+    return instance ? instance.widgetSpans() : ""
   }
 
   // Each screen's reserved thickness. Toasts and other plugins clear the bar by it.
