@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and ideas
+    url: https://github.com/Yakumy/Station/discussions
+    about: Ask how to do something, or talk an idea through before it becomes a feature request.
+  - name: A bug in Omarchy
+    url: https://github.com/omacom/omarchy/issues
+    about: If it also happens with Station disabled, report it to Omarchy.

@@ -1,0 +1,37 @@
+name: Feature request
+description: Suggest something Station should do.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Start with the problem. Before you open a pull request for a larger feature, wait until we agree on the approach here, so your work fits Station's design and lands.
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: The problem
+      description: What you are trying to do, and what gets in the way today.
+    validations:
+      required: true
+
+  - type: textarea
+    id: proposal
+    attributes:
+      label: What you would like
+      description: How it would work for you. A sketch or a screenshot helps for anything visible.
+    validations:
+      required: true
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives
+      description: What you tried instead, or how other tools handle it.
+
+  - type: checkboxes
+    id: contribute
+    attributes:
+      label: Contributing
+      options:
+        - label: I would like to open the pull request for this myself.

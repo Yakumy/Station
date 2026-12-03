@@ -1,0 +1,102 @@
+name: Bug report
+description: Something in Station does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for reporting. A bug we can reproduce gets fixed first, so the steps and the environment matter most.
+        Questions and ideas go to [Discussions](https://github.com/Yakumy/Station/discussions). A bug that also happens with Station disabled belongs to [Omarchy](https://github.com/omacom/omarchy/issues).
+
+  - type: dropdown
+    id: area
+    attributes:
+      label: Area
+      options:
+        - Displays and modes
+        - Stations and workspaces
+        - Bars
+        - Windows
+        - Color Match
+        - Wallpapers
+        - Keybindings
+        - Install, update or uninstall
+        - The panel itself
+        - Something else
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you saw, and what you expected instead.
+    validations:
+      required: true
+
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: From a fresh login if you can. Say how often it happens.
+      placeholder: |
+        1. Open Station with SUPER + ...
+        2. ...
+        3. ...
+        Happens every time / sometimes / once
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: scope
+    attributes:
+      label: Checked
+      options:
+        - label: It does not happen with Station disabled (`omarchy plugin disable yakumy.station`), so it is Station's bug and not Omarchy's.
+        - label: For a bar bug, it does not happen on Omarchy's own bar.
+        - label: I searched the open and closed issues for this bug.
+
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment
+      description: |
+        Paste the output of:
+
+        ```sh
+        jq -r .version ~/.config/omarchy/plugins/yakumy.station/manifest.json
+        omarchy version
+        hyprctl version | head -1
+        quickshell --version
+        hyprctl monitors all -j | jq -c '.[] | {name, width, height, scale, disabled, mirrorOf}'
+        ```
+      render: text
+    validations:
+      required: true
+
+  - type: textarea
+    id: monitors
+    attributes:
+      label: Monitors
+      description: How they are connected and arranged, which is the laptop screen, and the Station mode (Extend, Mirror, Single...).
+
+  - type: textarea
+    id: status
+    attributes:
+      label: Station status and log
+      description: |
+        Run this right after the bug happens. It leaves out monitor serial numbers.
+
+        ```sh
+        omarchy-shell yakumy.station status | jq '{state, version, savedMode, draftMode, layoutError, migrationPending, migrationPhase, previewBusy}'
+        journalctl --user --since "-15min" -o cat | grep -iE "station|warn|error" | tail -60
+        hyprctl configerrors
+        ```
+      render: text
+
+  - type: textarea
+    id: media
+    attributes:
+      label: Screenshots or a recording
+      description: |
+        For anything visible. `omarchy capture screenshot region`, or `omarchy screenrecord --fullscreen` and `omarchy screenrecord --stop-recording`. Drag the file here.
