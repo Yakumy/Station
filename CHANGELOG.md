@@ -1,3 +1,15 @@
+# 4.6.0 — Your own bar stays
+
+Saved settings stay as they are.
+
+- Keep a bar of your own. With one other bar plugin installed, such as a clone of
+  Omarchy's bar, a first start of Station runs that bar as it is and adds Station's logo
+  to it, instead of replacing it with Station's bars. Its layout, look and code are yours.
+- Add **Use Station's per-monitor bars** to Settings. Off runs your bar, or Omarchy's when
+  you have none. A setup that already uses Station's bars keeps them.
+- Select your bar again when Station is disabled or removed. Omarchy alone would fall
+  back to its default bar.
+
 # 4.5.4 — Omarchy's latest bar, and three fixes
 
 Saved settings stay as they are.

@@ -806,6 +806,36 @@ ShellRoot {
       [function() { root.check(!!root.instanceOf("yakumy.station") && !("bridgeCurrent" in root.instanceOf("yakumy.station")), "the shell's component wins once it has one") }, 10]
     ]))
 
+    // Station stays the selected bar and runs another bar whole: here Omarchy's own, from
+    // the installed host, with Station's logo as a saved row as the service adds it.
+    all = all.concat(scenario("a hosted bar replaces Station's bars, and gives way to them again", [
+      configure(function(bar) {
+        root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "yakumy.station" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })
+        bar.stationHost = Quickshell.env("STATION_HOST_BAR") || "omarchy.bar"
+      }, 4000),
+      [function() {
+        root.check(root.fullBar.instances.length === 0, "Station's own bars are gone")
+        root.check(!!root.fullBar.hosted && typeof root.fullBar.hosted.moduleWidgets === "function", "the hosted bar is loaded")
+        root.same(root.fullBar.moduleWidgets("yakumy.station").length, 2, "the hosted bar draws Station's logo on each output")
+        root.same(Object.keys(root.fullBar.screenBarSizes).length, 2, "the hosted bar's reserved sizes are passed on")
+        root.check(root.fullBar.barSize > 0 && root.fullBar.position === "top", "its size and position are passed on")
+      }, 10],
+      configure(function(bar) {
+        bar.stationHost = "nobody.bar"
+      }, 1500),
+      [function() {
+        root.check(root.fullBar.instances.length === 2 && !root.fullBar.hosted, "a bar that is not installed gives way to Station's")
+      }, 10],
+      configure(function(bar) {
+        root.layout(bar, { left: [{ id: "omarchy.menu" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })
+        bar.stationHost = ""
+      }, 3000),
+      [function() {
+        root.check(root.fullBar.instances.length === 2 && !root.fullBar.hosted, "Station's bars are back")
+        root.bar = root.fullBar.instances[0]
+      }, 10]
+    ]))
+
     steps = all
     stepper.start()
   }

@@ -68,7 +68,7 @@ Column {
           anchors.right: parent.right
           anchors.rightMargin: root.pad
           anchors.verticalCenter: parent.verticalCenter
-          text: "SELECT A SIDE"
+          text: root.service && root.service.hostBar ? "STATION'S BARS ARE OFF. SEE SETTINGS" : "SELECT A SIDE"
           color: root.tokens.textDim
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
