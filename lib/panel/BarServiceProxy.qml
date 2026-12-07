@@ -120,7 +120,7 @@ QtObject {
   function setRememberedTab(value) { return call("setRememberedTab", [value]) }
   function setHostBar(id) { return call("setHostBar", [id]) }
   // Bar.qml reports the bar it shows through the bridge itself; listed so the surface stays one.
-  function reportShownBar(id) { return call("reportShownBar", [id]) }
+  function reportShownBar(id, chosen, rowSaved) { return call("reportShownBar", [id, chosen, rowSaved]) }
   function setRememberedDisplayName(value) { return call("setRememberedDisplayName", [value]) }
 
   // These are queried from bindings. Read `snapshot` first so the binding

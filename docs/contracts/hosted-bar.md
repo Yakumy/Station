@@ -70,10 +70,15 @@ without a pick leaves the flag set and Station's bars on.
 - Its row is a saved layout row, added after the Omarchy menu whenever it is missing while
   a bar is hosted, because a bar draws only saved rows and, with Settings' "Show Omarchy
   default workspace indicator" off (the default), Station's widget is the only workspace
-  indicator there. Station's bars remove the row again. The check runs at once and again
-  after the echo window (`echoWindow` + 100 ms): the shell can show the file as it was
-  before the newest write, and a check made then would leave the row missing until the
-  next restart. `stationWidget` and
+  indicator there. Station's bars remove the row again.
+- The service's copy of the bar config is one write late: Omarchy refreshes each plugin's
+  `barConfig` in `onShellConfigChanged`, before its own `barConfig` binding has followed.
+  So `Bar.qml`, whose config is current, reports the choice and whether the row is saved
+  with the bar it shows (`reportShownBar(shown, chosen, rowSaved)`). The service decides
+  from that report, decides again inside the edit on the shell's own config, and checks
+  once more after the echo window. A pick is always written, never compared with the
+  late copy. Without this, the row stayed missing until a shell restart, and a pick
+  could be skipped. `stationWidget` and
   `stationIndicator`, the places on Station's own bar, are left alone, so switching back
   restores them.
 - Omarchy never compiles Station's widget while Station is the selected bar: it counts the

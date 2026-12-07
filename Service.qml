@@ -814,7 +814,7 @@ Item {
     if (panelWanted) panel.setPanelTransferUntil(Date.now() + 3000)
     return barSettings.setHostBar(id)
   }
-  function reportShownBar(id) { return barSettings.reportShownBar(id) }
+  function reportShownBar(id, chosen, rowSaved) { return barSettings.reportShownBar(id, chosen, rowSaved) }
   function setRememberedDisplayName(value) { return panel.setRememberedDisplayName(value) }
   function acknowledgePanelEvacuation(serial, screenName) { return panel.acknowledgePanelEvacuation(serial, screenName) }
 

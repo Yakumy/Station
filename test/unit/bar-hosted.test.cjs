@@ -10,13 +10,14 @@ const BarModel = require('../../lib/bars/omarchy/BarModel.js');
 // bar instead of replacing it. These run the production functions on plain doubles.
 function owner(bar, { fresh = false, pending = false, busy = false } = {}) {
   const c = { hostConfig: bar, preferences: {}, writes: 0, fresh, choicePending: pending, firstStartChecked: false,
-    shownBar: null, saved: [], barOptions: [{ id: '', name: 'Station', enabled: true }, { id: 'omarchy.bar', name: 'Omarchy', enabled: true }] };
+    shownBar: null, reportedLayout: null, scheduled: 0, saved: [], barOptions: [{ id: '', name: 'Station', enabled: true }, { id: 'omarchy.bar', name: 'Omarchy', enabled: true }] };
   c.publishHost = change => {
     const scoped = { bar: JSON.parse(JSON.stringify(c.hostConfig)) };
     change(scoped); c.hostConfig = scoped.bar; c.writes++; return true;
   };
   c.persistChoicePending = value => c.saved.push(value);
   c.operationBusy = () => busy;
+  c.scheduleReconcile = () => { c.scheduled++; };
   for (const name of ['activeShellBar', 'writeHostBar', 'setChoicePending', 'pluginsListed', 'hostable', 'firstStart',
     'setHostBar', 'reportShownBar', 'reconcileActiveBarLayout', 'publishMonitorBars', 'commitMonitorBar']) c[name] = ownerFunction(name, c);
   return c;
@@ -223,4 +224,40 @@ test('the logo row settles after the shell shows a stale shell.json', () => {
   assert.match(source, /id: reconcileSettle\n\s+interval: root\.echoWindow \+ 100\n\s+onTriggered: root\.reconcileActiveBarLayout\(\)/);
   assert.match(source, /function scheduleReconcile\(\) \{\n\s+Qt\.callLater\(reconcileActiveBarLayout\)\n\s+reconcileSettle\.restart\(\)/);
   assert.match(readFileSync('Service.qml', 'utf8'), /onShellChanged: barSettings\.scheduleReconcile\(\)/);
+});
+
+test('the service follows Bar.qml\'s current config, and decides the row on the shell\'s own', () => {
+  // The shell refreshes a plugin's copy of the bar config before the config itself, so
+  // the service's copy is one write behind. Here it still shows Station's bars.
+  const c = owner(station({ stationHost: '' }));
+  let current = station({ stationHost: 'omarchy.bar' });
+  c.publishHost = change => {
+    const scoped = { bar: JSON.parse(JSON.stringify(current)) };
+    change(scoped); current = scoped.bar; c.writes++; return true;
+  };
+  assert.equal(c.reconcileActiveBarLayout(), false, 'its own copy shows nothing to do');
+  assert.equal(c.reportShownBar('omarchy.bar', 'omarchy.bar', false), 'ok');
+  assert.equal(c.scheduled, 1, 'a new report checks the row again');
+  assert.equal(c.reportShownBar('omarchy.bar', 'omarchy.bar', false), 'ok');
+  assert.equal(c.scheduled, 1, 'an unchanged report does not');
+  assert.equal(c.reconcileActiveBarLayout(), true);
+  assert.deepEqual(current.layout.left.map(entry => entry.id), ['omarchy.menu', 'yakumy.station', 'me.workspaces']);
+  // A report that is itself behind changes nothing the shell already has right.
+  c.reconcileActiveBarLayout();
+  assert.equal(current.layout.left.filter(entry => entry.id === 'yakumy.station').length, 1, 'added once');
+  assert.equal(c.reportShownBar('', '../x', true), 'ok');
+  assert.deepEqual(JSON.parse(JSON.stringify(c.reportedLayout)), { chosen: 'omarchy.bar', row: false }, 'a malformed report is ignored');
+});
+
+test('a pick is written even when the service\'s copy already shows it', () => {
+  // Picked Omarchy, then Station before the copy caught up: the copy still says "".
+  const c = owner(station({ stationHost: '' }));
+  let current = station({ stationHost: 'omarchy.bar' });
+  c.publishHost = change => {
+    const scoped = { bar: JSON.parse(JSON.stringify(current)) };
+    change(scoped); current = scoped.bar; c.writes++; return true;
+  };
+  c.pluginsListed(plugins());
+  assert.equal(c.setHostBar(''), 'ok');
+  assert.equal(current.stationHost, '');
 });

@@ -43,11 +43,11 @@ Item {
     })
   }
   onStationRowSavedChanged: scheduleReconcile()
-  // The shell can show shell.json as it was before the newest write for a moment (see
-  // ownWrites below), so a check made then can see the old choice or the old layout and
-  // do nothing. When the fresh file returns, neither value changes again, and the logo
-  // row would stay missing until the next restart. A second check after the echo window
-  // settles it; reconcileActiveBarLayout is idempotent.
+  // `hostConfig` is the shell's copy of the bar config for this plugin, which the shell
+  // refreshes before its own config, so it shows each change one write late. The check
+  // follows Bar.qml's report instead (reportShownBar), decides again on the shell's own
+  // config inside the edit, and runs once more after the echo window (ownWrites below).
+  // Otherwise the logo row could stay missing until the next restart.
   Timer {
     id: reconcileSettle
     interval: root.echoWindow + 100
@@ -152,8 +152,10 @@ Item {
     try { MonitorsLua.connector(value); return true } catch (error) { return false }
   }
 
+  // Always written: this owner's copy of shell.json can be a write behind, so comparing
+  // with it could skip a real change.
   function writeHostBar(id) {
-    if (hostBar === id || typeof publishHost !== "function") return
+    if (typeof publishHost !== "function") return
     publishHost(function(scoped) {
       if (!scoped.bar || typeof scoped.bar !== "object") scoped.bar = {}
       scoped.bar.stationHost = id
@@ -217,11 +219,20 @@ Item {
     return "ok"
   }
 
-  // Bar.qml's report of the bar it shows.
-  function reportShownBar(id) {
+  // Bar.qml's report of the bar it shows, and of the choice and Station's row as it
+  // reads them. Bar.qml's config is current; `hostConfig` here, the shell's copy for this
+  // plugin, is refreshed before the shell's own and so lags one write.
+  property var reportedLayout: null
+  function reportShownBar(id, chosen, rowSaved) {
     var value = typeof id === "string" ? id : ""
     if (value !== "" && !BarModel.validPluginId(value)) return "invalid"
     if (shownBar !== value) shownBar = value
+    if (typeof chosen === "string" && (chosen === "" || BarModel.validPluginId(chosen))
+        && typeof rowSaved === "boolean"
+        && (!reportedLayout || reportedLayout.chosen !== chosen || reportedLayout.row !== rowSaved)) {
+      reportedLayout = { chosen: chosen, row: rowSaved }
+      scheduleReconcile()
+    }
     return "ok"
   }
 
@@ -327,14 +338,21 @@ Item {
         || !shellBar.layout || typeof shellBar.layout !== "object"
         || typeof publishHost !== "function") return false
     function isStation(entry) { return BarModel.entryId(entry) === "yakumy.station" }
-    var found = BarModel.sections.some(function(section) {
-      return Array.isArray(shellBar.layout[section]) && shellBar.layout[section].some(isStation)
-    })
-    var hosted = !!hostBar
+    function rowIn(layout) {
+      return BarModel.sections.some(function(section) {
+        return Array.isArray(layout[section]) && layout[section].some(isStation)
+      })
+    }
+    // Bar.qml's report is current where this owner's copy can be a write behind.
+    var found = reportedLayout ? reportedLayout.row : rowIn(shellBar.layout)
+    var hosted = reportedLayout ? reportedLayout.chosen !== "" : !!hostBar
     if (found === hosted) return false
     publishHost(function(scoped) {
       if (!scoped.bar || typeof scoped.bar !== "object"
           || !scoped.bar.layout || typeof scoped.bar.layout !== "object") return
+      // The edit is made on the shell's current config, so decide again on it.
+      var hosted = typeof scoped.bar.stationHost === "string" && scoped.bar.stationHost !== ""
+      if (rowIn(scoped.bar.layout) === hosted) return
       if (hosted) {
         if (!Array.isArray(scoped.bar.layout.left)) scoped.bar.layout.left = []
         var left = scoped.bar.layout.left

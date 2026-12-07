@@ -165,19 +165,31 @@ Item {
     return typeof hosted[name] === "function" ? hosted[name].apply(hosted, args) : fallback
   }
 
-  // The service keeps its controls, edits and layer rules to the bar on screen.
+  // The service keeps its controls, edits and layer rules to the bar on screen. It is
+  // also told the choice and whether Station's row is saved, as this bar reads them: the
+  // shell refreshes a plugin service's copy of the bar config before the config itself,
+  // so the service sees each change of shell.json one write late (BarSettingsController).
   readonly property string shownBar: hosting ? hostBar : ""
-  property string reportedBar: "\u0000"
+  readonly property bool stationRowSaved: {
+    var layout = barConfig && barConfig.layout && typeof barConfig.layout === "object" ? barConfig.layout : null
+    return !!layout && BarModel.sections.some(function(section) {
+      return Array.isArray(layout[section]) && layout[section].some(function(entry) {
+        return BarModel.entryId(entry) === BarModel.stationId
+      })
+    })
+  }
+  readonly property string barReport: JSON.stringify([shownBar, hostBar, stationRowSaved])
+  property string reportedBar: ""
   property var reportedTo: null
   function reportShownBar() {
     var api = BarBridge.current()
     if (!api || typeof api.call !== "function") return
-    if (api === reportedTo && shownBar === reportedBar) return
-    if (api.call("reportShownBar", [shownBar]) === undefined) return
+    if (api === reportedTo && barReport === reportedBar) return
+    if (api.call("reportShownBar", [shownBar, hostBar, stationRowSaved]) === undefined) return
     reportedTo = api
-    reportedBar = shownBar
+    reportedBar = barReport
   }
-  onShownBarChanged: reportShownBar()
+  onBarReportChanged: reportShownBar()
 
   readonly property string focusedScreenName: Hyprland.focusedMonitor
     ? String(Hyprland.focusedMonitor.name || "") : ""

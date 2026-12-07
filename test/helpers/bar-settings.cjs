@@ -39,6 +39,7 @@ function ownerFunction(name, context) {
   getter('activeHostBar', () => context.shownBar !== null && context.shownBar !== undefined
     ? String(context.shownBar) : (context.hostBar || ''));
   getter('ownBar', () => context.activeHostBar === '');
+  if (!('reportedLayout' in context)) context.reportedLayout = null;
   context.Store ||= require('../../lib/platform/Store.js');
   context.parseJson ||= (text, fallback) => { try { return JSON.parse(String(text || '')); } catch { return fallback; } };
   context.ownWrites ||= {};
