@@ -88,6 +88,18 @@ It missed the reworked dragging, kept a surface only as deep as the bar, and ran
 remap three weeks after Omarchy dropped it. Since then every difference is listed and
 checked on each commit ([Omarchy's bar](omarchy-bar.md)).
 
+## Host the user's own bar instead of replacing it
+
+Until 4.6.0, enabling Station replaced any bar the user had built, and disabling it left
+Omarchy's default. Station cannot run as a widget on that bar: Omarchy counts a `bar`
+plugin as enabled only while it is the selected bar, and loads its service only then.
+Dropping the `bar` kind would end per-monitor bars. So Station stays the selected bar and
+loads the user's `Bar.qml` inside its own entry ([A hosted bar](contracts/bars.md#a-hosted-bar)).
+
+Enabling Station has already overwritten `bar.id` when Station first runs, so the bar in
+use is a guess: the only other third-party bar installed. With none or several, Station's
+bars show and the Settings switch is the way to choose.
+
 ## Files over 500 lines
 
 Split a file where a part already has its own inputs, as `WallpaperSurfaces` and `TabRail`

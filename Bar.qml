@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Hyprland
+import Quickshell.Io
 import qs.Commons
 import "lib/bars/omarchy" as OmarchyBar
 import "lib/bars/omarchy/BarModel.js" as BarModel
@@ -29,14 +30,61 @@ Item {
   property var stationBarMaximumHeights: ({})
   property string stationBarsKey: ""
 
+  // The user's own bar, or Omarchy's, run whole in place of Station's bars. Station must
+  // stay the selected bar for Omarchy to load its service, so it hosts that bar here and
+  // passes on what the shell gives and asks. `bar.stationHost` names it; the service
+  // writes it (BarSettingsController.chooseHostBar). A bar that fails to load gives way
+  // to Station's.
+  readonly property string hostBar: barConfig && BarModel.validPluginId(barConfig.stationHost)
+    ? barConfig.stationHost : ""
+  property string failedHostBar: ""
+  readonly property string hostBarUrl: {
+    if (!hostBar || hostBar === failedHostBar) return ""
+    if (hostBar === "omarchy.bar") return "file://" + omarchyPath + "/shell/plugins/bar/Bar.qml"
+    var entry = ""
+    try { entry = String(JSON.parse(hostManifest.text()).entryPoints.bar || "") } catch (error) {}
+    return /^[A-Za-z0-9_-][A-Za-z0-9._\/-]*\.qml$/.test(entry) && entry.indexOf("..") === -1
+      ? Qt.resolvedUrl("../" + hostBar + "/" + entry) : ""
+  }
+  readonly property bool hosting: hostBarUrl !== ""
+  readonly property var hosted: hostLoader.item
+
+  FileView {
+    id: hostManifest
+    // Plugins are installed side by side, so the hosted bar is a sibling folder.
+    path: root.hostBar && root.hostBar !== "omarchy.bar" ? Qt.resolvedUrl("../" + root.hostBar + "/manifest.json") : ""
+    blockLoading: true
+    printErrors: false
+  }
+
+  Loader {
+    id: hostLoader
+    active: root.hosting
+    source: root.hostBarUrl
+    asynchronous: true
+    onLoaded: ["omarchyPath", "shell", "manifest", "barWidgetRegistry", "pluginRegistry", "barConfig"].forEach(function(name) {
+      if (name in item) item[name] = Qt.binding(function() { return root[name] })
+    })
+    onStatusChanged: if (status === Loader.Error) {
+      console.warn("Station: bar " + root.hostBar + " failed to load, showing Station's bars")
+      root.failedHostBar = root.hostBar
+    }
+  }
+
+  function hostCall(name, args, fallback) {
+    return typeof hosted[name] === "function" ? hosted[name].apply(hosted, args) : fallback
+  }
+
   readonly property string focusedScreenName: Hyprland.focusedMonitor
     ? String(Hyprland.focusedMonitor.name || "") : ""
-  readonly property string position: validPosition(monitorEntry(focusedScreenName).position || defaultPosition())
+  readonly property string position: validPosition(hosted ? hosted.position
+    : monitorEntry(focusedScreenName).position || defaultPosition())
   readonly property bool vertical: position === "left" || position === "right"
-  readonly property int barSize: preferredInstance()
+  readonly property int barSize: hosted && hosted.barSize !== undefined ? hosted.barSize : preferredInstance()
     ? preferredInstance().barSize : (vertical ? Style.bar.sizeVertical : Style.bar.sizeHorizontal)
   readonly property string fontFamily: Style.font.family
-  readonly property bool barHidden: instances.length ? instances[0].barHidden === true : false
+  readonly property bool barHidden: hosted ? hosted.barHidden === true
+    : instances.length ? instances[0].barHidden === true : false
 
   function validPosition(value) {
     var text = String(value || "")
@@ -175,6 +223,7 @@ Item {
   // desktopReady). Each monitor's bar is drawn as Omarchy's is; a monitor whose
   // bar is turned off has nothing to draw, so it never holds the cover.
   function drawn() {
+    if (hosting) return !!hosted && hostCall("drawn", [], true)
     return instances.every(function(instance) {
       return !instance || !instance.targetScreen || instance.drawn()
     })
@@ -212,6 +261,7 @@ Item {
   }
 
   function moduleWidgets(pluginId) {
+    if (hosted) return hostCall("moduleWidgets", [pluginId], [])
     var result = []
     for (var i = 0; i < instances.length; i++)
       if (instances[i]) result = result.concat(instances[i].ownWidgets(pluginId))
@@ -228,6 +278,7 @@ Item {
   }
 
   function summonBarWidget(pluginId) {
+    if (hosted) return hostCall("summonBarWidget", [pluginId], false)
     var instance = preferredInstance()
     return instance ? instance.summonBarWidget(pluginId) : false
   }
@@ -236,17 +287,20 @@ Item {
   // for the Nth panel in a section. Count it on the focused monitor's bar, which
   // is the one the user is looking at.
   function panelWidgetIdAt(region, index) {
+    if (hosted) return hostCall("panelWidgetIdAt", [region, index], "")
     var instance = preferredInstance()
     return instance ? instance.panelWidgetIdAt(region, index) : ""
   }
 
   // The rest of what Omarchy's shell asks of its bar.
   function cycleBackground() {
+    if (hosted) return hostCall("cycleBackground", [])
     var instance = preferredInstance()
     if (instance) instance.cycleBackground()
   }
 
   function debugBarGeometry() {
+    if (hosted) return hostCall("debugBarGeometry", [], [])
     var out = []
     for (var i = 0; i < instances.length; i++) out = out.concat(instances[i].debugBarGeometry())
     return out
@@ -255,12 +309,14 @@ Item {
   // The stretches that hold widgets, as a clear bar's text color check is
   // handed them. Each monitor's bar asks with its own; this is the focused one's.
   function widgetSpans() {
+    if (hosted) return hostCall("widgetSpans", [], "")
     var instance = preferredInstance()
     return instance ? instance.widgetSpans() : ""
   }
 
   // Each screen's reserved thickness. Toasts and other plugins clear the bar by it.
   readonly property var screenBarSizes: {
+    if (hosted) return hosted.screenBarSizes || ({})
     var sizes = ({})
     for (var i = 0; i < instances.length; i++)
       if (instances[i]) Object.assign(sizes, instances[i].screenBarSizes)
@@ -268,10 +324,12 @@ Item {
   }
 
   function barSizeFor(screenName) {
+    if (hosted && typeof hosted.barSizeFor === "function") return hosted.barSizeFor(screenName)
     return BarModel.barSizeFor(screenBarSizes, screenName, barSize)
   }
 
   function hideBarWidget(pluginId) {
+    if (hosted) return hostCall("hideBarWidget", [pluginId], false)
     var hidden = false
     for (var i = 0; i < instances.length; i++)
       hidden = instances[i].hideBarWidget(pluginId) || hidden
@@ -279,6 +337,7 @@ Item {
   }
 
   function isBarWidgetOpen(pluginId) {
+    if (hosted) return hostCall("isBarWidgetOpen", [pluginId], false)
     for (var i = 0; i < instances.length; i++)
       if (instances[i].isBarWidgetOpen(pluginId)) return true
     return false
@@ -286,14 +345,15 @@ Item {
 
   // One handler for the full bar, independent of output count and lifetime.
   ShellIpc {
-    target: "omarchy.bar"
+    // A hosted bar answers for itself.
+    target: root.hosting ? "" : "omarchy.bar"
     function syncHidden(): void {
       for (var i = 0; i < root.instances.length; i++) root.instances[i].syncHidden()
     }
   }
 
   Variants {
-    model: Quickshell.screens
+    model: root.hosting ? [] : Quickshell.screens
 
     delegate: Component {
       OmarchyBar.MonitorBar {

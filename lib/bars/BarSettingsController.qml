@@ -19,6 +19,18 @@ Item {
   property var retainPanel: null
   property var requestLayerSync: null
 
+  // The bar Station runs in place of its own per-monitor bars: the user's own, or
+  // Omarchy's. Saved as shell.json's `bar.stationHost`, which Bar.qml reads at once.
+  // null until the first start has seen which bars are installed, "" for Station's.
+  // Until then Station's bars show, as they did before there was a choice.
+  readonly property var hostBar: {
+    var shellBar = hostConfig ? (hostConfig.bar || hostConfig) : null
+    return shellBar && typeof shellBar.stationHost === "string" ? shellBar.stationHost : null
+  }
+  readonly property bool ownBar: !hostBar
+  property string userBar: ""
+  onHostBarChanged: Qt.callLater(reconcileActiveBarLayout)
+
   property string lastGlobalBarPosition: ""
   property var observedHostBars: ({})
   property var pendingMonitorBars: ({})
@@ -96,6 +108,36 @@ Item {
   }
   function validConnector(value) {
     try { MonitorsLua.connector(value); return true } catch (error) { return false }
+  }
+
+  function writeHostBar(id) {
+    if (hostBar === id || typeof publishHost !== "function") return
+    publishHost(function(scoped) {
+      if (!scoped.bar || typeof scoped.bar !== "object") scoped.bar = {}
+      scoped.bar.stationHost = id
+    })
+  }
+
+  // `plugins` is the shell's listPlugins. Enabling Station has already replaced the
+  // selected bar, so the only trace of the user's own bar is that it is installed.
+  function chooseHostBar(plugins) {
+    var own = (Array.isArray(plugins) ? plugins : []).filter(function(plugin) {
+      return plugin && !plugin.firstParty && plugin.id !== "yakumy.station"
+        && Array.isArray(plugin.kinds) && plugin.kinds.indexOf("bar") !== -1
+        && BarModel.validPluginId(plugin.id)
+    }).map(function(plugin) { return String(plugin.id) })
+    // shortcut: with several bars installed Station cannot tell which was in use and
+    // hosts none; set `bar.stationHost` by hand, and add a picker when someone has two.
+    userBar = own.length === 1 ? own[0] : ""
+    if (!activeShellBar()) return
+    if (hostBar === null) writeHostBar(Object.keys(preferences || {}).length ? "" : userBar)
+    else if (hostBar && hostBar !== "omarchy.bar" && own.indexOf(hostBar) === -1) writeHostBar("")
+  }
+
+  function setHostBar(hosted) {
+    if (typeof publishHost !== "function" || !activeShellBar()) return "unsupported"
+    writeHostBar(hosted ? (userBar || "omarchy.bar") : "")
+    return "ok"
   }
 
   function adoptHostBars() {
@@ -192,25 +234,32 @@ Item {
     return "ok"
   }
 
+  // Station's own bar draws its logo without a saved row, so that disabling the plugin
+  // unloads it. A hosted bar draws only saved rows, so there the logo needs one.
   function reconcileActiveBarLayout() {
     var shellBar = hostConfig ? (hostConfig.bar || hostConfig) : null
-    if (!shellBar || String(shellBar.id || "") !== "yakumy.station"
+    if (!activeShellBar()
         || !shellBar.layout || typeof shellBar.layout !== "object"
         || typeof publishHost !== "function") return false
+    function isStation(entry) { return BarModel.entryId(entry) === "yakumy.station" }
     var found = BarModel.sections.some(function(section) {
-      return Array.isArray(shellBar.layout[section]) && shellBar.layout[section].some(function(entry) {
-        return entry && String(entry.id || "") === "yakumy.station"
-      })
+      return Array.isArray(shellBar.layout[section]) && shellBar.layout[section].some(isStation)
     })
-    if (!found) return false
+    if (found !== ownBar) return false
+    var hosted = !ownBar
     publishHost(function(scoped) {
       if (!scoped.bar || typeof scoped.bar !== "object"
           || !scoped.bar.layout || typeof scoped.bar.layout !== "object") return
+      if (hosted) {
+        if (!Array.isArray(scoped.bar.layout.left)) scoped.bar.layout.left = []
+        var left = scoped.bar.layout.left
+        left.splice(left.findIndex(function(entry) { return BarModel.entryId(entry) === "omarchy.menu" }) + 1,
+          0, { id: "yakumy.station" })
+        return
+      }
       ;BarModel.sections.forEach(function(section) {
         if (!Array.isArray(scoped.bar.layout[section])) return
-        scoped.bar.layout[section] = scoped.bar.layout[section].filter(function(entry) {
-          return !entry || String(entry.id || "") !== "yakumy.station"
-        })
+        scoped.bar.layout[section] = scoped.bar.layout[section].filter(function(entry) { return !isStation(entry) })
       })
     })
     return true
@@ -223,7 +272,7 @@ Item {
   }
 
   function publishMonitorBars(changes, menuPosition) {
-    if (typeof publishHost !== "function") return false
+    if (typeof publishHost !== "function" || !ownBar) return false
     var rows = parseJson(hostBarsSignature, {}), now = Date.now()
     Object.keys(changes || {}).forEach(function(name) {
       recordOwnWrite(name, rowText(name, rows[name]), rowText(name, changes[name]), now)
@@ -254,10 +303,13 @@ Item {
     }) === true
   }
 
-  function activeStationBar() {
+  function activeShellBar() {
     var shellBar = hostConfig ? (hostConfig.bar || hostConfig) : null
     return !!shellBar && String(shellBar.id || "") === "yakumy.station"
   }
+
+  // Station's per-monitor bars are what the shell shows, not a hosted bar.
+  function activeStationBar() { return ownBar && activeShellBar() }
 
   function deferMonitorBarPublish(name, next) {
     var pending = Object.assign({}, pendingMonitorBars)
@@ -342,6 +394,7 @@ Item {
 
   // Every setter ends here: save the row, then publish it to the host or defer that.
   function commitMonitorBar(name, next, syncLayers) {
+    if (hostBar) return "hosted"
     if (panelWanted) retainPanel("bar")
     var bars = Object.assign({}, preferences || {})
     bars[name] = next

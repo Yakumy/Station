@@ -11,6 +11,7 @@ import "../windows/Windows.js" as Windows
 Item {
   id: root
   property bool active: false
+  onActiveChanged: if (active) { syncBarBlur(); syncBarGaps() }
   property var displays: []
   property var monitorBar: null
   property var clearLegacyLease: null

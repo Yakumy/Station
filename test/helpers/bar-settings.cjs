@@ -32,6 +32,11 @@ function ownerFunction(name, context) {
     const host = context.hostConfig;
     return JSON.stringify(host && (host.bar || host).monitors || {});
   });
+  getter('hostBar', () => {
+    const host = context.hostConfig, bar = host && (host.bar || host);
+    return bar && typeof bar.stationHost === 'string' ? bar.stationHost : null;
+  });
+  getter('ownBar', () => !context.hostBar);
   context.Store ||= require('../../lib/platform/Store.js');
   context.parseJson ||= (text, fallback) => { try { return JSON.parse(String(text || '')); } catch { return fallback; } };
   context.ownWrites ||= {};
@@ -39,7 +44,7 @@ function ownerFunction(name, context) {
   context.echoSettle ||= { restart() {} };
   if (!context.echoHelpers) {
     context.echoHelpers = true;
-    for (const helper of ['rowText', 'recordOwnWrite', 'ownEcho', 'commitMonitorBar'])
+    for (const helper of ['rowText', 'recordOwnWrite', 'ownEcho', 'commitMonitorBar', 'activeShellBar'])
       context[helper] ||= ownerFunction(helper, context);
   }
   context.requestLayerSync ||= () => { context.syncBarBlur(); if (context.syncBarGaps) context.syncBarGaps(); };

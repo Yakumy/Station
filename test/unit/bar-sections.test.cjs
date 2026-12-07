@@ -29,7 +29,7 @@ test('stock leases find widget placement in the new sections', () => {
 
 test('the full bar owns one IPC handler and monitor copies only refresh their probe', () => {
   const entry = readFileSync('Bar.qml', 'utf8');
-  assert.equal((entry.match(/target: "omarchy.bar"/g) || []).length, 1);
+  assert.equal((entry.match(/target: root\.hosting \? "" : "omarchy\.bar"/g) || []).length, 1);
   assert.doesNotMatch(bar, /target: "omarchy.bar"/);
   let refreshed = 0;
   const body = entry.match(/function syncHidden\(\): void \{([\s\S]*?)\n    \}/)[1];

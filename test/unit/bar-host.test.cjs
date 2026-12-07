@@ -10,7 +10,7 @@ const contract = read('lib/panel/ServiceContract.js');
 
 test('4.0 manifest exposes the full bar alongside the widget and service', () => {
   const manifest = JSON.parse(read('manifest.json'));
-  assert.equal(manifest.version, '4.5.4');
+  assert.equal(manifest.version, '4.6.0');
   assert.deepEqual(manifest.kinds, ['bar', 'bar-widget', 'service']);
   assert.equal(manifest.entryPoints.bar, 'Bar.qml');
 });
@@ -83,7 +83,7 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.match(tab, /PanelSeparator[\s\S]*Style\.space\(64\)/);
   assert.match(read('lib/panel/PanelSession.qml'), /sessionTabRestored/);
   assert.doesNotMatch(layout, /setDisplayPosition|previewLayout|drag/i);
-  assert.match(host, /Variants\s*\{[\s\S]*?model: Quickshell\.screens/);
+  assert.match(host, /Variants\s*\{[\s\S]*?model: root\.hosting \? \[\] : Quickshell\.screens/);
   assert.match(host, /configuredEnabledCount\(\) > 0/);
   assert.match(host, /onPopoutRequested: root\.closePeerPopouts\(monitorBar\)/);
   assert.match(host, /onBackgroundModeRequested: function\(mode\) \{ root\.requestMonitorBackground\(monitorBar, mode\) \}/);
@@ -286,7 +286,7 @@ test('the full bar answers Omarchy panel hotkeys from the focused monitor', () =
   const monitor = (name, id) => ({ targetScreenName: name, targetScreen: {},
     panelWidgetIdAt: (region, index) => region + ':' + index + ':' + id });
   const context = { instances: [monitor('DP-1', 'a'), monitor('HDMI-A-2', 'b')],
-    Hyprland: { focusedMonitor: { name: 'HDMI-A-2' } } };
+    Hyprland: { focusedMonitor: { name: 'HDMI-A-2' } }, hosted: null };
   context.preferredInstance = qmlFunction(bar, 'preferredInstance', context);
   const panelWidgetIdAt = qmlFunction(bar, 'panelWidgetIdAt', context);
   assert.equal(panelWidgetIdAt('right', '2'), 'right:2:b');
