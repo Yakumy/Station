@@ -815,6 +815,10 @@ ShellRoot {
         root.check(!!root.fullBar.hosted && typeof root.fullBar.hosted.moduleWidgets === "function", id + " is loaded")
         root.same(root.fullBar.shownBar, id, "the bar shown is reported as " + id)
         root.same(root.fullBar.moduleWidgets("yakumy.station").length, 2, "the hosted bar draws Station's logo on each output")
+        // The shell never compiles the selected bar's own widget, so Station hands it over.
+        var station = root.fullBar.debugBarGeometry().filter(function(row) { return row.id === "yakumy.station" })
+        root.check(station.length === 2 && station.every(function(row) { return row.itemVisible && row.width > 0 }),
+          "Station's widget is drawn on the hosted bar: " + JSON.stringify(station))
         root.same(Object.keys(root.fullBar.screenBarSizes).length, 2, "the hosted bar's reserved sizes are passed on")
         root.check(root.fullBar.barSize > 0 && root.fullBar.position === "top", "its size and position are passed on")
         var shell = root.fullBar.hosted.shell
@@ -822,6 +826,14 @@ ShellRoot {
       }, 10]
     }
     all = all.concat(scenario("a hosted bar replaces Station's bars, and gives way to them again", [
+      // As in the real shell: Station is the selected bar, so its widget is never
+      // compiled by the shell, and the hosted bar must get Station's own component.
+      [function() {
+        var next = Object.assign({}, registry.widgets)
+        next["yakumy.station"] = { component: null }
+        registry.widgets = next
+        registry.revision++
+      }, 10],
       configure(function(bar) {
         root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "yakumy.station" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })
         bar.stationHost = "omarchy.bar"
@@ -846,8 +858,12 @@ ShellRoot {
       }, 3000),
       [function() {
         root.check(root.fullBar.instances.length === 2 && !root.fullBar.hosted, "Station's bars are back")
-        root.bar = root.fullBar.instances[0]
-      }, 10]
+        var next = Object.assign({}, registry.widgets)
+        next["yakumy.station"] = { component: testStation }
+        registry.widgets = next
+        registry.revision++
+      }, 300],
+      [function() { root.bar = root.fullBar.instances[0] }, 10]
     ]))
 
     steps = all

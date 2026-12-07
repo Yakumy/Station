@@ -118,16 +118,42 @@ Item {
     function mutateShellConfig(mutator) { return forward("mutateShellConfig", [mutator], false) }
   }
 
+  // The hosted bar's widget registry: the shell's, with Station's own widget filled in.
+  // Omarchy compiles a plugin's widget only while it is placed, and counts the selected
+  // bar's plugin as the bar, never as placed, so Station's entry has no component while
+  // Station is selected. Station's own bars use the component compiled above
+  // (MonitorBar's stationWidgetComponent); a hosted bar draws the same one.
+  QtObject {
+    id: hostedRegistry
+    readonly property var source: root.barWidgetRegistry
+    readonly property int revision: source && source.revision !== undefined ? Number(source.revision) : 0
+    readonly property var widgets: {
+      var upstream = source && source.widgets ? source.widgets : ({})
+      var entry = upstream[BarModel.stationId]
+      if ((entry && entry.component) || !root.stationWidgetComponent) return upstream
+      var copy = Object.assign({}, upstream)
+      copy[BarModel.stationId] = { component: root.stationWidgetComponent, metadata: entry ? entry.metadata : ({}) }
+      return copy
+    }
+    function metadataFor(id) {
+      var entry = widgets[String(id || "")]
+      return entry ? entry.metadata : null
+    }
+    function availableIds() { return Object.keys(widgets) }
+    function has(id) { return widgets[String(id || "")] !== undefined }
+  }
+
   Loader {
     id: hostLoader
     active: root.hostBarUrl !== ""
     source: root.hostBarUrl
     asynchronous: true
     onLoaded: {
-      ["omarchyPath", "manifest", "barWidgetRegistry", "pluginRegistry", "barConfig"].forEach(function(name) {
+      ["omarchyPath", "manifest", "pluginRegistry", "barConfig"].forEach(function(name) {
         if (name in item) item[name] = Qt.binding(function() { return root[name] })
       })
       if ("shell" in item) item.shell = hostedShell
+      if ("barWidgetRegistry" in item) item.barWidgetRegistry = hostedRegistry
     }
     onStatusChanged: if (status === Loader.Error) {
       console.warn("Station: bar " + root.hostBar + " failed to load, showing Station's bars")
