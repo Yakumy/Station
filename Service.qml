@@ -79,7 +79,10 @@ Item {
   readonly property var workspaceMap: workspaceData.mapping
   readonly property alias bindStatuses: keybindings.bindStatuses
   readonly property alias displayWidgetEnabled: leases.displayWidgetEnabled
-  readonly property string hostBar: barSettings.hostBar || ""
+  // The bar shown in place of Station's: "" for Station's own bars.
+  readonly property string hostBar: barSettings.activeHostBar
+  readonly property var barOptions: barSettings.barOptions
+  readonly property bool barChoicePending: barSettings.choicePending
   readonly property alias workspaceWidgetEnabled: leases.workspaceWidgetEnabled
   readonly property alias windowSettingsBusy: windowSettings.windowSettingsBusy
   readonly property var colorMatch: colorMatchController.snapshot
@@ -97,7 +100,8 @@ Item {
   readonly property alias panelEvacuationWaiting: panel.panelEvacuationWaiting
   readonly property alias panelEvacuationFrom: panel.panelEvacuationFrom
   readonly property alias panelEvacuationReleases: panel.panelEvacuationReleases
-  readonly property alias rememberedTab: panel.rememberedTab
+  // While the first start's bar question is open, the panel opens where it is answered.
+  readonly property int rememberedTab: barSettings.choicePending ? Tabs.index("bar") : panel.rememberedTab
   readonly property alias rememberedDisplayName: panel.rememberedDisplayName
 
   // A preview is an editing session, not a lock: the draft stays editable
@@ -183,7 +187,7 @@ Item {
     persisted: root.persisted
     saveState: function() { store.saveState() }
     enqueue: function(command, done) { compositor.enqueue(command, done) }
-    listed: function(plugins) { barSettings.chooseHostBar(plugins) }
+    listed: function(plugins) { barSettings.pluginsListed(plugins); root.sendActiveNotice() }
   }
   Displays.ScreenRecovery {
     id: screenRecovery
@@ -235,6 +239,10 @@ Item {
       panel.setPanelTransferUntil(Date.now() + 3000)
     }
     requestLayerSync: function() { barLayers.syncBarBlur(); barLayers.syncBarGaps() }
+    fresh: store.fresh
+    savedChoicePending: root.persisted.barChoicePending === true
+    persistChoicePending: function(value) { root.persisted.barChoicePending = value; store.saveState() }
+    operationBusy: function() { return root.state === "previewing" || root.state === "applyingLayout" }
     // Station's runtime gap and blur rules belong to its own bars. A reload clears them,
     // and BarLayerSync applies them again when the bars return.
     onOwnBarChanged: if (!ownBar && root.started) Quickshell.execDetached(["hyprctl", "reload"])
@@ -590,10 +598,6 @@ Item {
       leases.displayVisibilityChanged(config.hideDisplay)
       return "ok"
     }
-    if (name === "hostBar") {
-      if (panelWanted) panel.panelTransferUntil = Date.now() + 3000
-      return barSettings.setHostBar(!!value)
-    }
     if (name === "panelPosition") {
       if (["bar-landscape", "bar-portrait", "center-landscape"].indexOf(value) === -1) return "invalid"
       config.panelPosition = value
@@ -638,11 +642,27 @@ Item {
       if (!config.hideDisplay && persisted.displayLease) leases.restoreDisplayLease()
       leases.acquireStockLeases()
       if (!persisted.activeNoticeShown) {
-        Quickshell.execDetached(["notify-send", "Station", "Station is active. SUPER+1…0 now switch stations."])
-        persisted.activeNoticeShown = true
-        store.saveState()
+        // Sent once the plugin list is read, so it can say when the Bar tab has a question.
+        activeNoticeDue = true
+        activeNoticeFallback.restart()
       }
     }) })
+  }
+
+  property bool activeNoticeDue: false
+  Timer {
+    id: activeNoticeFallback
+    interval: 5000
+    onTriggered: root.sendActiveNotice()
+  }
+  function sendActiveNotice() {
+    if (!activeNoticeDue) return
+    activeNoticeDue = false
+    activeNoticeFallback.stop()
+    Quickshell.execDetached(["notify-send", "Station", "Station is active. SUPER+1…0 now switch stations."
+      + (barSettings.choicePending ? " Using another bar? Open Station and choose it in the Bar tab." : "")])
+    persisted.activeNoticeShown = true
+    store.saveState()
   }
 
   // A login starts on Station 1, whatever was open at shutdown. A shell restart
@@ -790,6 +810,11 @@ Item {
   function setPanelScreenName(value) { return panel.setPanelScreenName(value) }
   function setPanelTransferUntil(value) { return panel.setPanelTransferUntil(value) }
   function setRememberedTab(value) { return panel.setRememberedTab(value) }
+  function setHostBar(id) {
+    if (panelWanted) panel.setPanelTransferUntil(Date.now() + 3000)
+    return barSettings.setHostBar(id)
+  }
+  function reportShownBar(id) { return barSettings.reportShownBar(id) }
   function setRememberedDisplayName(value) { return panel.setRememberedDisplayName(value) }
   function acknowledgePanelEvacuation(serial, screenName) { return panel.acknowledgePanelEvacuation(serial, screenName) }
 

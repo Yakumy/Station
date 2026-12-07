@@ -90,15 +90,18 @@ checked on each commit ([Omarchy's bar](omarchy-bar.md)).
 
 ## Host the user's own bar instead of replacing it
 
-Until 4.6.0, enabling Station replaced any bar the user had built, and disabling it left
+Enabling Station used to replace any bar the user had built, and disabling it left
 Omarchy's default. Station cannot run as a widget on that bar: Omarchy counts a `bar`
 plugin as enabled only while it is the selected bar, and loads its service only then.
-Dropping the `bar` kind would end per-monitor bars. So Station stays the selected bar and
-loads the user's `Bar.qml` inside its own entry ([A hosted bar](contracts/bars.md#a-hosted-bar)).
+Splitting Station into a service plugin and a bar plugin would break the shared
+`BarBridge.js` instance, run the service only while the logo is a saved row, and lose
+every upgrading user whose `bar.id` names Station. So Station stays the selected bar and
+loads the other bar's `Bar.qml` inside its own entry ([A hosted bar](contracts/hosted-bar.md)).
 
-Enabling Station has already overwritten `bar.id` when Station first runs, so the bar in
-use is a guess: the only other third-party bar installed. With none or several, Station's
-bars show and the Settings switch is the way to choose.
+Omarchy keeps no record of the bar it replaced, so Station does not guess it from what is
+installed: a bar being installed does not mean it was in use. A fresh install with another
+bar asks once, in the Bar tab's dropdown where the answer lives, not in a popup.
+omacom/omarchy#21433 proposes `bar.previousId`; Station reads it when it is there.
 
 ## Files over 500 lines
 

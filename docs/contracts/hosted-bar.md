@@ -1,0 +1,65 @@
+<!-- summary: Running the user's own bar, or Omarchy's, inside Station's bar entry: bar.stationHost, the first start's question, the Bar tab's Bar: dropdown, Station's widget there, removal. -->
+<!-- code: Bar.qml lib/bars/BarSettingsController.qml lib/bars/BarTab.qml lib/platform/Recovery.js -->
+# A hosted bar
+
+Omarchy loads the service of a plugin with the `bar` kind only while that plugin is the
+selected bar, and enabling one replaces `bar.id`. So Station stays selected, and can run
+another bar whole in place of its own:
+
+- `shell.json`'s `bar.stationHost` names it: a plugin id, `omarchy.bar`, or `""` for
+  Station's per-monitor bars. A missing key means Station's bars. `Bar.qml` reads the
+  bar's manifest in the `FileView`'s load handlers, for the bar chosen now, loads its
+  entry, gives it what the shell gave Station (`omarchyPath`, `manifest`, both
+  registries, `barConfig`) and passes on what the shell asks of its bar.
+- The hosted bar's `shell` is a facade over Station's scoped shell whose `serviceFor`
+  returns null, and whose `firstPartyServiceFor` returns null for Station's ids. Only
+  Station's own widget reaches Station's service, through the bridge ("One service").
+  Third-party widgets get their own shells from `pluginShellForBarEntry`, as on Omarchy's
+  bar ([Widget services](../widget-services.md)).
+- A bar that is not installed, is not a `bar`, has a `service` kind, or fails to load
+  gives way to Station's bars. A bar with its own service cannot be hosted: Omarchy runs
+  that service only while the bar is selected. `Bar.qml` reports the bar it shows
+  (`reportShownBar`), and the service keeps its Bar tab, edits and layer rules to that
+  bar, not to the saved choice. A new choice clears the failure.
+- **First start.** Omarchy has overwritten `bar.id` before Station runs, so Station never
+  guesses the bar the user had:
+
+  | Situation | What Station does |
+  | --- | --- |
+  | Existing install (Station has a config or state file), no `bar.stationHost` | Station's bars. Writes nothing. |
+  | Fresh install, no other bar plugin installed | Station's bars. No question. |
+  | Fresh install, `bar.previousId` names an installed third-party bar it can host | Hosts it. No question. |
+  | Fresh install, one or more other bar plugins installed | Station's bars for now, and asks once. |
+  | `bar.stationHost` names a bar no longer installed, or no longer hostable | Writes `""`: Station's bars. |
+
+  `bar.previousId` comes from omacom/omarchy#21433. Older Omarchy has no such key, so
+  Station asks. A previous `omarchy.bar` counts as no other bar.
+- **Asking once.** Station's state saves `barChoicePending: true`. The first-run notice
+  adds "Using another bar? Open Station and choose it in the Bar tab." While the flag is
+  set, the panel opens on the Bar tab, the LAYOUT header reads **WHICH BAR WERE YOU
+  USING?**, and the Bar tab's dropdown opens by itself each time the tab is shown. Any
+  pick answers, `Station` included: it saves `bar.stationHost` and clears the flag.
+  Closing the dropdown without a pick leaves the flag set and Station's bars on.
+- **The Bar tab's "Bar:" dropdown**, top right of the LAYOUT frame: `Station`, `Omarchy`,
+  then every other installed bar plugin by its manifest name, from the service's
+  `listPlugins` read. A bar with a service is listed dimmed, "(has a service)", and cannot
+  be picked. The snapshot carries `hostBar` (the bar shown), `barOptions` and
+  `barChoicePending`; `setHostBar(id)` accepts only a listed, hostable id, and refuses
+  (`"busy"`) a switch while a display preview or layout apply runs, because switching to
+  a hosted bar reloads Hyprland.
+- While another bar is shown, the Bar tab's controls and the layout's switches and arrows
+  are dimmed and off, not hidden, and the header reads **CONTROLS APPLY TO STATION'S BAR
+  ONLY**.
+- **Station's widget on a hosted bar.** A plugin registers one bar widget. On a bar that is
+  not Station's, it draws the logo and the indicator together (`StationPanel.qml`: `part`
+  is `"both"` unless the bar has `separateStationIndicator`), so the numbers and open apps
+  move with the logo as one widget. Its row is a saved layout row, added after the Omarchy
+  menu whenever it is missing while a bar is hosted, because a bar draws only saved rows
+  and, with Settings' "Show Omarchy default workspace indicator" off (the default),
+  Station's widget is the only workspace indicator there. Station's bars remove the row
+  again. `stationWidget` and `stationIndicator`, the places on Station's own bar, are
+  left alone, so switching back restores them.
+- While another bar is shown, Station writes no `bar.monitors` row, `bar.position` or
+  `bar.id`, takes no Bar tab edit (`"hosted"`), and applies no gap or blur rule. Leaving
+  Station's bars reloads Hyprland once to clear those rules.
+

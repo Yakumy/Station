@@ -40,6 +40,12 @@ ShellRoot {
     function monitorBarMaximumHeight(name) { return name === "HDMI-A-2" ? 60 : 54 }
     function monitorBarMaximumContent(name) { return 24 }
     property bool refuseBar: false
+    property string hostBar: ""
+    property bool barChoicePending: true
+    property var barOptions: [{id: "", name: "Station", enabled: true}, {id: "omarchy.bar", name: "Omarchy", enabled: true},
+      {id: "me.bar", name: "Me", enabled: true}, {id: "big.bar", name: "Big (has a service)", enabled: false}]
+    property var picks: []
+    function setHostBar(id) { picks = picks.concat([id]); barChoicePending = false; return "ok" }
     function setMonitorBarEnabled() { return refuseBar ? "last-bar" : "ok" }
     function setMonitorBarPosition() { return "ok" }
     function setMonitorBarWidth() { return "ok" }
@@ -58,6 +64,7 @@ ShellRoot {
     property real space2: Style.space(8)
     property real space3: Style.space(12)
     property real space4: Style.space(16)
+    property real space6: Style.space(24)
     property real disabledOpacity: 0.6
     property color textPrimary: Commons.Color.popups.text
     property color textDim: Qt.darker(Commons.Color.popups.text, 1.4)
@@ -87,6 +94,41 @@ ShellRoot {
       if (found) return found
     }
     return null
+  }
+  Timer {
+    interval: 100; running: true
+    onTriggered: {
+      var dropdown = findObject(tab, "barHostDropdown")
+      var prompt = findObject(tab, "barLayoutPrompt")
+      var labels = dropdown ? dropdown.options.map(function(option) { return option.value + "=" + option.enabled }).join(",") : ""
+      if (dropdown && dropdown.popupOpen && prompt.text === "WHICH BAR WERE YOU USING?"
+          && labels === "=true,omarchy.bar=true,me.bar=true,big.bar=false" && dropdown.value === "")
+        console.log("BAR_HOST_QUESTION_OK")
+      else console.log("BAR_HOST_QUESTION_BAD:" + (dropdown && dropdown.popupOpen) + ":" + (prompt && prompt.text) + ":" + labels)
+      // Picking the bar already shown still answers.
+      dropdown.picked("")
+      Qt.callLater(function() {
+        var answered = fakeService.picks.join(",") === "" && fakeService.picks.length === 1
+          && prompt.text === "SELECT A SIDE" && !tab.askBar
+        fakeService.hostBar = "me.bar"
+        Qt.callLater(function() {
+          var slider = null, toggle = null
+          function scan(node) {
+            if (!slider && node.onReleased !== undefined && node.integer !== undefined) slider = node
+            if (!toggle && node.objectName === "barEnabledSwitch") toggle = node
+            var children = node.children || []
+            for (var i = 0; i < children.length; i++) scan(children[i])
+          }
+          scan(tab)
+          var dimmed = slider && !slider.enabled && slider.opacity < 1 && toggle && !toggle.interactive
+            && findObject(tab, "barStyleDropdown").enabled === false
+          if (answered && dimmed && prompt.text === "CONTROLS APPLY TO STATION'S BAR ONLY")
+            console.log("BAR_HOSTED_CONTROLS_OK")
+          else console.log("BAR_HOSTED_CONTROLS_BAD:" + answered + ":" + dimmed + ":" + prompt.text)
+          fakeService.hostBar = ""
+        })
+      })
+    }
   }
   Timer {
     interval: 300; running: true
@@ -169,6 +211,7 @@ ShellRoot {
                             stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=20)
     print(result.stdout)
     print(output)
-    if "BAR_TAB_RENDER_OK" not in result.stdout or (not tour and ("BAR_DROPDOWN_BINDING_OK" not in result.stdout or "BAR_LAST_BAR_NOTICE_OK" not in result.stdout)) or any(token in result.stdout for token in
+    if "BAR_TAB_RENDER_OK" not in result.stdout or (not tour and any(token not in result.stdout for token in
+            ("BAR_DROPDOWN_BINDING_OK", "BAR_LAST_BAR_NOTICE_OK", "BAR_HOST_QUESTION_OK", "BAR_HOSTED_CONTROLS_OK"))) or any(token in result.stdout for token in
             ("ERROR", "ReferenceError", "TypeError", "Binding loop", "Unable to assign", "grabToImage:")):
         raise SystemExit(1)

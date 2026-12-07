@@ -33,38 +33,102 @@ Item {
   // The user's own bar, or Omarchy's, run whole in place of Station's bars. Station must
   // stay the selected bar for Omarchy to load its service, so it hosts that bar here and
   // passes on what the shell gives and asks. `bar.stationHost` names it; the service
-  // writes it (BarSettingsController.chooseHostBar). A bar that fails to load gives way
-  // to Station's.
+  // writes it from the Bar tab (BarSettingsController.setHostBar). A bar that is not
+  // installed, has its own service, or fails to load gives way to Station's bars, and
+  // the bar actually shown is reported back to the service.
   readonly property string hostBar: barConfig && BarModel.validPluginId(barConfig.stationHost)
     ? barConfig.stationHost : ""
   property string failedHostBar: ""
-  readonly property string hostBarUrl: {
-    if (!hostBar || hostBar === failedHostBar) return ""
-    if (hostBar === "omarchy.bar") return "file://" + omarchyPath + "/shell/plugins/bar/Bar.qml"
-    var entry = ""
-    try { entry = String(JSON.parse(hostManifest.text()).entryPoints.bar || "") } catch (error) {}
-    return /^[A-Za-z0-9_-][A-Za-z0-9._\/-]*\.qml$/.test(entry) && entry.indexOf("..") === -1
-      ? Qt.resolvedUrl("../" + hostBar + "/" + entry) : ""
-  }
-  readonly property bool hosting: hostBarUrl !== ""
+  onHostBarChanged: failedHostBar = ""
+  // The entry read from a third-party bar's manifest, and the bar it was read for.
+  property var hostEntry: ({ bar: "", url: "" })
+  readonly property string hostBarUrl: !hosting ? ""
+    : hostBar === "omarchy.bar" ? "file://" + omarchyPath + "/shell/plugins/bar/Bar.qml"
+    : hostEntry.bar === hostBar ? hostEntry.url : ""
+  // A chosen bar holds Station's bars back while its manifest is read, so a switch does
+  // not flash them.
+  readonly property bool hosting: hostBar !== "" && hostBar !== failedHostBar
   readonly property var hosted: hostLoader.item
 
   FileView {
     id: hostManifest
     // Plugins are installed side by side, so the hosted bar is a sibling folder.
     path: root.hostBar && root.hostBar !== "omarchy.bar" ? Qt.resolvedUrl("../" + root.hostBar + "/manifest.json") : ""
-    blockLoading: true
     printErrors: false
+    onLoaded: root.readHostManifest(path, text())
+    onLoadFailed: root.hostManifestFailed(path)
+  }
+
+  // A FileView keeps the text of the path it last loaded, so the entry is taken here,
+  // for the bar this path names, and never read again in a binding.
+  function manifestBar(path) {
+    var parts = String(path || "").split("/")
+    return parts.length >= 2 && parts[parts.length - 1] === "manifest.json" ? parts[parts.length - 2] : ""
+  }
+
+  function readHostManifest(path, text) {
+    var bar = manifestBar(path)
+    if (!bar || bar !== hostBar) return
+    var manifest = null
+    try { manifest = JSON.parse(String(text || "")) } catch (error) {}
+    var kinds = manifest && Array.isArray(manifest.kinds) ? manifest.kinds : []
+    var entry = manifest && manifest.entryPoints ? String(manifest.entryPoints.bar || "") : ""
+    var valid = manifest && String(manifest.id || "") === bar && kinds.indexOf("bar") !== -1
+      // Omarchy runs a bar's service only while that bar is selected, never here.
+      && kinds.indexOf("service") === -1
+      && /^[A-Za-z0-9_-][A-Za-z0-9._\/-]*\.qml$/.test(entry) && entry.indexOf("..") === -1
+    if (!valid) {
+      console.warn("Station: bar " + bar + " cannot be hosted, showing Station's bars")
+      failedHostBar = bar
+      return
+    }
+    hostEntry = { bar: bar, url: String(Qt.resolvedUrl("../" + bar + "/" + entry)) }
+  }
+
+  function hostManifestFailed(path) {
+    var bar = manifestBar(path)
+    if (bar && bar === hostBar) failedHostBar = bar
+  }
+
+  // The hosted bar's shell: Station's, without its service. Only Station's own widget
+  // reaches Station's service, through the bridge ("One service").
+  QtObject {
+    id: hostedShell
+    readonly property var appLibrary: root.shell ? root.shell.appLibrary : null
+    readonly property var bar: root.shell ? root.shell.bar : null
+    readonly property var barConfig: root.shell ? root.shell.barConfig : ({})
+    readonly property var idleConfig: root.shell ? root.shell.idleConfig : ({})
+    readonly property bool sessionLocked: !!root.shell && root.shell.sessionLocked === true
+    readonly property var bootIntro: root.shell ? root.shell.bootIntro : null
+    function forward(name, args, fallback) {
+      return root.shell && typeof root.shell[name] === "function" ? root.shell[name].apply(root.shell, args) : fallback
+    }
+    function serviceFor(id) { return null }
+    function firstPartyServiceFor(id) {
+      var key = String(id || "")
+      return key === BarModel.stationId || key.indexOf(BarModel.stationId + ".") === 0
+        ? null : forward("firstPartyServiceFor", [key], null)
+    }
+    function pluginShellForBarEntry(ownerId, moduleName) { return forward("pluginShellForBarEntry", [ownerId, moduleName], null) }
+    function summon(id, payloadJson) { return forward("summon", [id, payloadJson], false) }
+    function hide(id) { return forward("hide", [id], false) }
+    function toggle(id, payloadJson) { return forward("toggle", [id, payloadJson], false) }
+    function isPluginOpen(id) { return forward("isPluginOpen", [id], false) }
+    function updateEntryInline(id, settings) { return forward("updateEntryInline", [id, settings], false) }
+    function mutateShellConfig(mutator) { return forward("mutateShellConfig", [mutator], false) }
   }
 
   Loader {
     id: hostLoader
-    active: root.hosting
+    active: root.hostBarUrl !== ""
     source: root.hostBarUrl
     asynchronous: true
-    onLoaded: ["omarchyPath", "shell", "manifest", "barWidgetRegistry", "pluginRegistry", "barConfig"].forEach(function(name) {
-      if (name in item) item[name] = Qt.binding(function() { return root[name] })
-    })
+    onLoaded: {
+      ["omarchyPath", "manifest", "barWidgetRegistry", "pluginRegistry", "barConfig"].forEach(function(name) {
+        if (name in item) item[name] = Qt.binding(function() { return root[name] })
+      })
+      if ("shell" in item) item.shell = hostedShell
+    }
     onStatusChanged: if (status === Loader.Error) {
       console.warn("Station: bar " + root.hostBar + " failed to load, showing Station's bars")
       root.failedHostBar = root.hostBar
@@ -74,6 +138,20 @@ Item {
   function hostCall(name, args, fallback) {
     return typeof hosted[name] === "function" ? hosted[name].apply(hosted, args) : fallback
   }
+
+  // The service keeps its controls, edits and layer rules to the bar on screen.
+  readonly property string shownBar: hosting ? hostBar : ""
+  property string reportedBar: "\u0000"
+  property var reportedTo: null
+  function reportShownBar() {
+    var api = BarBridge.current()
+    if (!api || typeof api.call !== "function") return
+    if (api === reportedTo && shownBar === reportedBar) return
+    if (api.call("reportShownBar", [shownBar]) === undefined) return
+    reportedTo = api
+    reportedBar = shownBar
+  }
+  onShownBarChanged: reportShownBar()
 
   readonly property string focusedScreenName: Hyprland.focusedMonitor
     ? String(Hyprland.focusedMonitor.name || "") : ""
@@ -170,7 +248,7 @@ Item {
     interval: 100
     repeat: true
     running: true
-    onTriggered: root.refreshStationBars()
+    onTriggered: { root.refreshStationBars(); root.reportShownBar() }
   }
 
   Component.onCompleted: {

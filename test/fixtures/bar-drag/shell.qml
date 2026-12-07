@@ -806,25 +806,39 @@ ShellRoot {
       [function() { root.check(!!root.instanceOf("yakumy.station") && !("bridgeCurrent" in root.instanceOf("yakumy.station")), "the shell's component wins once it has one") }, 10]
     ]))
 
-    // Station stays the selected bar and runs another bar whole: here Omarchy's own, from
-    // the installed host, with Station's logo as a saved row as the service adds it.
-    all = all.concat(scenario("a hosted bar replaces Station's bars, and gives way to them again", [
-      configure(function(bar) {
-        root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "yakumy.station" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })
-        bar.stationHost = Quickshell.env("STATION_HOST_BAR") || "omarchy.bar"
-      }, 4000),
-      [function() {
+    // Station stays the selected bar and runs another bar whole: Omarchy's own from the
+    // installed host, then a third-party bar from the folder beside Station's, with
+    // Station's logo as a saved row as the service adds it.
+    function hostedChecks(id) {
+      return [function() {
         root.check(root.fullBar.instances.length === 0, "Station's own bars are gone")
-        root.check(!!root.fullBar.hosted && typeof root.fullBar.hosted.moduleWidgets === "function", "the hosted bar is loaded")
+        root.check(!!root.fullBar.hosted && typeof root.fullBar.hosted.moduleWidgets === "function", id + " is loaded")
+        root.same(root.fullBar.shownBar, id, "the bar shown is reported as " + id)
         root.same(root.fullBar.moduleWidgets("yakumy.station").length, 2, "the hosted bar draws Station's logo on each output")
         root.same(Object.keys(root.fullBar.screenBarSizes).length, 2, "the hosted bar's reserved sizes are passed on")
         root.check(root.fullBar.barSize > 0 && root.fullBar.position === "top", "its size and position are passed on")
-      }, 10],
+        var shell = root.fullBar.hosted.shell
+        root.check(!!shell && shell !== host && shell.serviceFor("yakumy.station") === null, "the hosted bar gets no service")
+      }, 10]
+    }
+    all = all.concat(scenario("a hosted bar replaces Station's bars, and gives way to them again", [
       configure(function(bar) {
-        bar.stationHost = "nobody.bar"
-      }, 1500),
+        root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "yakumy.station" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })
+        bar.stationHost = "omarchy.bar"
+      }, 4000),
+      hostedChecks("omarchy.bar"),
+      configure(function(bar) { bar.stationHost = Quickshell.env("STATION_HOST_BAR") || "test.hostbar" }, 4000),
+      hostedChecks(Quickshell.env("STATION_HOST_BAR") || "test.hostbar"),
+      // Straight from one hosted bar to one that is not installed.
+      configure(function(bar) { bar.stationHost = "nobody.bar" }, 1500),
       [function() {
         root.check(root.fullBar.instances.length === 2 && !root.fullBar.hosted, "a bar that is not installed gives way to Station's")
+        root.same(root.fullBar.hostBarUrl, "", "no entry is built from the previous bar's manifest")
+        root.same(root.fullBar.shownBar, "", "Station's bars are reported as shown")
+      }, 10],
+      configure(function(bar) { bar.stationHost = Quickshell.env("STATION_HOST_BAR") || "test.hostbar" }, 4000),
+      [function() {
+        root.check(!!root.fullBar.hosted && root.fullBar.failedHostBar === "", "a new choice clears the old failure")
       }, 10],
       configure(function(bar) {
         root.layout(bar, { left: [{ id: "omarchy.menu" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.b" }] })

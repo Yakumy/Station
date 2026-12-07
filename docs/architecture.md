@@ -84,7 +84,7 @@ Service object. Only that owner writes its private state.
 | `WorkspaceController` | Migration journal, phases, retries, commit | `workspace-map.json` |
 | `DisplayController` | Draft, preview, baseline, Keep and Revert, candidate files, countdown | `monitors.lua`, preview token |
 | `ScreenRecovery` | Stale Wayland output check and one recovery cycle | none |
-| `BarSettingsController` | Per-monitor rows, deferred host publication, measured limits | `config.bars`, shell config |
+| `BarSettingsController` | Per-monitor rows, deferred host publication, measured limits, the hosted bar choice | `config.bars`, shell config (`bar.stationHost`), `barChoicePending` in `state.json` |
 | `BarLayerSync` | Station's named bar layer rule and the runtime blur override | none |
 | `WorkspaceAuthority` | Stops Omarchy renumbering workspaces | `toggles/hypr/station-workspaces.lua` |
 | `StockWidgetLeases` | Hiding and restoring stock widgets | leases in `state.json` |
@@ -165,7 +165,7 @@ reloads the host config and can recreate the bar under an open panel.
 | Path | Owner | Content |
 | --- | --- | --- |
 | `~/.config/omarchy/station/config.json` | `SettingsStore` | Preferences, identities, lanes, binds, bars, wallpaper |
-| `~/.local/state/omarchy/station/state.json` | `SettingsStore` | Last station, applied binds, leases, lifecycle flags |
+| `~/.local/state/omarchy/station/state.json` | `SettingsStore` | Last station, applied binds, leases, lifecycle flags, the first start's open bar question (`barChoicePending`) |
 | `~/.local/state/omarchy/station/workspace-map.json` | `WorkspaceController` | Committed map, pending journal, preview baseline |
 | `~/.local/state/omarchy/station/session` | `Service` | Hyprland signature of the last start, to tell a login from a shell restart |
 | `~/.local/state/omarchy/station/preview.token` | `DisplayController` | Marks an active preview for the watchdog |

@@ -9,6 +9,8 @@ PanelUi.MonitorCanvas {
   required service
   property string selectedDisplayName: ""
   property bool narrow: false
+  // Another bar is shown in place of Station's: the switches and arrows are dimmed and off.
+  property bool hosted: false
   signal displaySelected(string name)
   readonly property real barEdgeGap: Style.spacing.sm
   // Applying a bar's on/off state builds or destroys its layer surface on this thread,
@@ -89,6 +91,8 @@ PanelUi.MonitorCanvas {
           knobSize: Style.space(14)
           sizeFactor: canvas.narrow ? 0.7 : 1
           x: (parent.width - width) / 2
+          interactive: !canvas.hosted
+          opacity: interactive ? 1 : canvas.tokens.disabledOpacity
           checked: monitorCard.barEnabled
           onToggled: {
             canvas.displaySelected(monitorCard.modelData.name)
@@ -156,6 +160,7 @@ PanelUi.MonitorCanvas {
           height: Style.space(28)
           x: monitorCard.width * modelData.x - width / 2
           y: monitorCard.height * modelData.y - height / 2
+          opacity: canvas.hosted ? canvas.tokens.disabledOpacity : 1
           Text {
             anchors.centerIn: parent
             text: parent.modelData.glyph
@@ -167,6 +172,7 @@ PanelUi.MonitorCanvas {
           }
           MouseArea {
             anchors.fill: parent
+            enabled: !canvas.hosted
             cursorShape: Qt.PointingHandCursor
             onClicked: {
               canvas.displaySelected(monitorCard.modelData.name)

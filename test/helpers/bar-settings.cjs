@@ -36,7 +36,9 @@ function ownerFunction(name, context) {
     const host = context.hostConfig, bar = host && (host.bar || host);
     return bar && typeof bar.stationHost === 'string' ? bar.stationHost : null;
   });
-  getter('ownBar', () => !context.hostBar);
+  getter('activeHostBar', () => context.shownBar !== null && context.shownBar !== undefined
+    ? String(context.shownBar) : (context.hostBar || ''));
+  getter('ownBar', () => context.activeHostBar === '');
   context.Store ||= require('../../lib/platform/Store.js');
   context.parseJson ||= (text, fallback) => { try { return JSON.parse(String(text || '')); } catch { return fallback; } };
   context.ownWrites ||= {};

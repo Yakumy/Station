@@ -34,7 +34,7 @@ test('bar reconciliation state has one persistent owner and the service retains 
   assert.match(service, /readonly property var monitorBarMinimums: barSettings\.monitorBarMinimums/);
   assert.match(source, /interval: 250/);
   const wrappers = [...service.matchAll(/function (\w+)\(([^)]*)\) \{ return barSettings\.(\w+)\(([^)]*)\) \}/g)];
-  assert.equal(wrappers.length, 13);
+  assert.equal(wrappers.length, 14);
   for (const [, name, args, forwarded, values] of wrappers) {
     assert.equal(name, forwarded); assert.equal(args, values);
     assert.ok(source.includes('  function ' + name + '('), name);

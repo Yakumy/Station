@@ -40,7 +40,11 @@ detached fixed script with validated positional arguments:
    that still fails does not stop the remaining steps.
    Then, when Station hosted the user's own bar and `shell.json` has no `bar.id`, select
    that bar again with `omarchy plugin enable`. Disabling a bar plugin deletes `bar.id`,
-   which alone would show Omarchy's default bar. A bar chosen since is left alone.
+   which alone would show Omarchy's default bar. A bar chosen since is left alone. Once
+   omacom/omarchy#21433 is in, Omarchy returns to the bar Station replaced by itself and
+   `bar.id` is no longer empty, so this stays a fallback for older Omarchy. The id must
+   match Omarchy's `valid_plugin_id` (`^[A-Za-z0-9][A-Za-z0-9._-]*$`, no `..`) in
+   `BarModel.validPluginId`, `Recovery.js` and the script's own `case`.
 4. Neutralize the current marked block by changing `disabled = true` to `false` and
    clearing `mirror`, with a backup and an atomic replace. Geometry stays. Single and
    Mirror do not outlive the plugin.

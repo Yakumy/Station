@@ -147,6 +147,9 @@ Ui.Panel {
   QtObject {
     id: barTabPort
     readonly property string hostBar: root.service && root.service.hostBar ? root.service.hostBar : ""
+    readonly property var barOptions: root.service && root.service.barOptions ? root.service.barOptions : []
+    readonly property bool barChoicePending: !!root.service && root.service.barChoicePending === true
+    function setHostBar(id) { return root.service ? root.service.setHostBar(id) : undefined }
     readonly property var displayDraft: root.service ? root.service.displayDraft : []
     function displayEnabled(name) { return root.service ? root.service.displayEnabled(name) : undefined }
     function monitorBar(name) { return root.service ? root.service.monitorBar(name) : undefined }
@@ -192,7 +195,6 @@ Ui.Panel {
     function acquireStockLeases() { return root.service ? root.service.acquireStockLeases() : undefined }
     readonly property var config: root.service ? root.service.config : ({})
     readonly property var displayWidgetEnabled: root.service ? root.service.displayWidgetEnabled : null
-    readonly property string hostBar: root.service && root.service.hostBar ? root.service.hostBar : ""
     function setSetting(name, value) { return root.service ? root.service.setSetting(name, value) : undefined }
     readonly property var workspaceWidgetEnabled: root.service ? root.service.workspaceWidgetEnabled : null
   }
@@ -477,7 +479,7 @@ Ui.Panel {
             width: tabScroll.availableWidth
             Displays.DisplaysTab { visible: root.selectedTab === Tabs.index("displays"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? displaysTabPort : null; selectedDisplay: root.selectedDisplay; selectedDisplayName: root.selectedDisplayName; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) }; controls: displayControls; modeValue: root.modeValue; modeOptions: root.modeOptions; changeMode: function(value) { return root.changeMode(value) } }
             Stations.WorkspacesTab { id: workspacesTab; visible: root.selectedTab === Tabs.index("workspaces"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? workspacesTabPort : null }
-            Bars.BarTab { visible: root.selectedTab === Tabs.index("bar"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? barTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) } }
+            Bars.BarTab { active: root.opened && visible; visible: root.selectedTab === Tabs.index("bar"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? barTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) } }
             WindowsUi.WindowsTab { visible: root.selectedTab === Tabs.index("windows"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? windowsTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar }
             ColorUi.ColorMatchTab { visible: root.selectedTab === Tabs.index("color"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? colorTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) } }
             WallpaperUi.WallpaperTab { id: wallpaperTab; visible: root.selectedTab === Tabs.index("wallpaper"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; dismiss: function() { root.close() }; controller: root.service ? root.service.wallpaper : null }

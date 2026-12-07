@@ -37,6 +37,8 @@ QtObject {
   readonly property string rememberedDisplayName: snapshot ? snapshot.rememberedDisplayName : ""
   readonly property var displayWidgetEnabled: snapshot ? snapshot.displayWidgetEnabled : null
   readonly property string hostBar: snapshot && snapshot.hostBar ? snapshot.hostBar : ""
+  readonly property var barOptions: snapshot && Array.isArray(snapshot.barOptions) ? snapshot.barOptions : []
+  readonly property bool barChoicePending: snapshot ? snapshot.barChoicePending === true : false
   readonly property var workspaceWidgetEnabled: snapshot ? snapshot.workspaceWidgetEnabled : null
   readonly property var manifest: ({ version: snapshot ? snapshot.pluginVersion : "" })
 
@@ -116,6 +118,9 @@ QtObject {
   function setPanelScreenName(value) { return call("setPanelScreenName", [value]) }
   function setPanelTransferUntil(value) { return call("setPanelTransferUntil", [value]) }
   function setRememberedTab(value) { return call("setRememberedTab", [value]) }
+  function setHostBar(id) { return call("setHostBar", [id]) }
+  // Bar.qml reports the bar it shows through the bridge itself; listed so the surface stays one.
+  function reportShownBar(id) { return call("reportShownBar", [id]) }
   function setRememberedDisplayName(value) { return call("setRememberedDisplayName", [value]) }
 
   // These are queried from bindings. Read `snapshot` first so the binding

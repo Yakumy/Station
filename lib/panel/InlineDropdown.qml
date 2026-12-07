@@ -14,10 +14,17 @@ Item {
   property int fontSize: Style.font.body
   property real popupMinWidth: Style.space(100)
   property bool popupAlignRight: false
+  readonly property bool popupOpen: menu.opened
   signal changed(string value)
+  // Every pick, the current value included. `changed` is only for a new value.
+  signal picked(string value)
+
+  function open() { if (!menu.opened) menu.open() }
 
   function optionValue(option) { return String(option && typeof option === "object" ? option.value : option) }
   function optionLabel(option) { return String(option && typeof option === "object" ? option.label : option) }
+  // An option with `enabled: false` is shown dimmed and cannot be picked.
+  function optionEnabled(option) { return !(option && typeof option === "object" && option.enabled === false) }
   function currentLabel() {
     for (var i = 0; i < options.length; i++)
       if (optionValue(options[i]) === value) return optionLabel(options[i])
@@ -84,8 +91,10 @@ Item {
         }
       }
       function choose(index) {
+        if (!root.optionEnabled(root.options[index])) return
         var next = root.optionValue(root.options[index])
         menu.close()
+        root.picked(next)
         if (next !== root.value) root.changed(next)
       }
       delegate: Rectangle {
@@ -95,6 +104,7 @@ Item {
         height: Style.spacing.popupRowHeight
         color: index === choices.currentIndex ? Commons.Color.menu.selectedBackground : Commons.Color.menu.background
         Text {
+          opacity: root.optionEnabled(modelData) ? 1 : 0.6
           anchors.left: parent.left
           anchors.leftMargin: Style.spacing.controlPaddingX
           anchors.right: parent.right
@@ -109,7 +119,7 @@ Item {
         MouseArea {
           anchors.fill: parent
           hoverEnabled: true
-          cursorShape: Qt.PointingHandCursor
+          cursorShape: root.optionEnabled(modelData) ? Qt.PointingHandCursor : Qt.ArrowCursor
           onEntered: choices.currentIndex = index
           onClicked: choices.choose(index)
         }

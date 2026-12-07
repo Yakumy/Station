@@ -22,9 +22,18 @@ if not headless.available() or not (omarchy / "shell/Ui").is_dir():
     print("SKIP: needs a Hyprland session and an installed Omarchy shell")
     raise SystemExit(0)
 
-entry = Path(os.environ.get("STATION_BAR_ENTRY") or repo / "Bar.qml")
 with tempfile.TemporaryDirectory(prefix="station-bar-drag-") as folder, headless.Headless(outputs=2) as session:
     root = Path(folder)
+    # Plugins are installed side by side, and Station hosts a bar from the folder beside
+    # its own. A third-party clone of Omarchy's bar stands there as `test.hostbar`.
+    installed = root / "installed"
+    installed.mkdir()
+    (installed / "yakumy.station").symlink_to(repo, target_is_directory=True)
+    shutil.copytree(omarchy / "shell/plugins/bar", installed / "test.hostbar")
+    manifest = json.loads((installed / "test.hostbar/manifest.json").read_text())
+    manifest.update(id="test.hostbar", name="Test bar")
+    (installed / "test.hostbar/manifest.json").write_text(json.dumps(manifest))
+    entry = Path(os.environ.get("STATION_BAR_ENTRY") or installed / "yakumy.station/Bar.qml")
     config, home, tools = root / "config", root / "home", root / "bin"
     for path in (config, home, tools):
         path.mkdir()
@@ -65,6 +74,9 @@ with tempfile.TemporaryDirectory(prefix="station-bar-drag-") as folder, headless
     report = json.loads(result.read_text()) if result.exists() and result.stat().st_size else None
     noise = [line for line in text.splitlines() if "MonitorBar.qml" in line and any(
         word in line for word in ("TypeError", "ReferenceError", "Unable to assign", "is not a function", "Binding loop"))]
+    # A switch to a bar that is not installed reads no other bar's manifest (a stale read
+    # once built `../nobody.bar/Bar.qml` from the previous bar's entry).
+    noise += [line for line in text.splitlines() if "nobody.bar/Bar.qml" in line]
     if not report:
         print(text[-6000:])
         raise SystemExit("The fixture wrote no result.")
