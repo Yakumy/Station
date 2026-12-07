@@ -32,7 +32,7 @@ Item {
   property var shownBar: null
   readonly property string activeHostBar: shownBar !== null ? String(shownBar) : (hostBar || "")
   readonly property bool ownBar: activeHostBar === ""
-  onHostBarChanged: Qt.callLater(reconcileActiveBarLayout)
+  onHostBarChanged: scheduleReconcile()
   readonly property bool stationRowSaved: {
     var shellBar = hostConfig ? (hostConfig.bar || hostConfig) : null
     var layout = shellBar && shellBar.layout && typeof shellBar.layout === "object" ? shellBar.layout : null
@@ -42,7 +42,21 @@ Item {
       })
     })
   }
-  onStationRowSavedChanged: Qt.callLater(reconcileActiveBarLayout)
+  onStationRowSavedChanged: scheduleReconcile()
+  // The shell can show shell.json as it was before the newest write for a moment (see
+  // ownWrites below), so a check made then can see the old choice or the old layout and
+  // do nothing. When the fresh file returns, neither value changes again, and the logo
+  // row would stay missing until the next restart. A second check after the echo window
+  // settles it; reconcileActiveBarLayout is idempotent.
+  Timer {
+    id: reconcileSettle
+    interval: root.echoWindow + 100
+    onTriggered: root.reconcileActiveBarLayout()
+  }
+  function scheduleReconcile() {
+    Qt.callLater(reconcileActiveBarLayout)
+    reconcileSettle.restart()
+  }
 
   // The Bar tab's "Bar:" choices, from the shell's plugin list: Station, Omarchy, then
   // every other installed bar plugin. A bar with its own service cannot be hosted:

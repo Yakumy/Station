@@ -208,3 +208,19 @@ test('the hosted bar reads only the manifest of the bar now chosen, and never ge
   assert.match(bar, /if \("shell" in item\) item\.shell = hostedShell/);
   assert.doesNotMatch(bar, /item\[name\][^\n]*"shell"|"shell", "manifest"/);
 });
+
+test('the logo row settles after the shell shows a stale shell.json', () => {
+  const source = readFileSync('lib/bars/BarSettingsController.qml', 'utf8');
+  // A check during the echo sees the old layout and does nothing ...
+  const c = owner(station({ stationHost: 'omarchy.bar', layout: Object.assign(layout(), { left: [{ id: 'omarchy.menu' }, { id: 'yakumy.station' }] }) }));
+  assert.equal(c.reconcileActiveBarLayout(), false);
+  // ... and the fresh file brings no new value to react to, so a second check must run.
+  c.hostConfig = station({ stationHost: 'omarchy.bar' });
+  assert.equal(c.reconcileActiveBarLayout(), true);
+  assert.deepEqual(c.hostConfig.layout.left.map(entry => entry.id), ['omarchy.menu', 'yakumy.station', 'me.workspaces']);
+  assert.match(source, /onHostBarChanged: scheduleReconcile\(\)/);
+  assert.match(source, /onStationRowSavedChanged: scheduleReconcile\(\)/);
+  assert.match(source, /id: reconcileSettle\n\s+interval: root\.echoWindow \+ 100\n\s+onTriggered: root\.reconcileActiveBarLayout\(\)/);
+  assert.match(source, /function scheduleReconcile\(\) \{\n\s+Qt\.callLater\(reconcileActiveBarLayout\)\n\s+reconcileSettle\.restart\(\)/);
+  assert.match(readFileSync('Service.qml', 'utf8'), /onShellChanged: barSettings\.scheduleReconcile\(\)/);
+});

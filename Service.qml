@@ -30,7 +30,7 @@ Item {
   id: root
 
   property var shell: null
-  onShellChanged: Qt.callLater(barSettings.reconcileActiveBarLayout)
+  onShellChanged: barSettings.scheduleReconcile()
   // Observe Omarchy's global edge independently of our per-monitor overrides.
   readonly property string focusedBarScreenName: Hyprland.focusedMonitor
     ? String(Hyprland.focusedMonitor.name || "") : ""
