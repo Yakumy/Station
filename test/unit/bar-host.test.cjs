@@ -93,7 +93,8 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.match(monitorBar, /barStyle === "pill"/);
   assert.match(monitorBar, /radius: Math\.min\(width, height\) \/ 2/);
   assert.match(monitorBar, /panelThickness: barSize \+ edgeInset/);
-  assert.match(monitorBar, /edgeInset: barStyle === "pill" \|\| backgroundMode !== "transparent"\s+\? Math\.round\(Style\.space\(8\)\) : 0/);
+  assert.match(monitorBar, /flushEdge: barStyle === "default" && \(barConfig \|\| \{\}\)\.stationFlushEdge === true/);
+  assert.match(monitorBar, /edgeInset: !flushEdge && \(barStyle === "pill" \|\| backgroundMode !== "transparent"\)\s+\? Math\.round\(Style\.space\(8\)\) : 0/);
   assert.doesNotMatch(monitorBar, /edgeCenterOffset|insetPresentation/);
   assert.match(monitorBar, /exclusionMode: root\.barHidden \? ExclusionMode\.Ignore : ExclusionMode\.Normal\s+exclusiveZone: surfaceThickness/);
   assert.match(monitorBar, /function thicknessFor\(screen\) \{\s+return root\.panelThickness/);

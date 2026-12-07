@@ -94,6 +94,9 @@ file or to `state.json`.
   Blur) keeps a safe space of `Style.space(8)` from the monitor edge and from the ends of
   its span, at any width. A Transparent default bar begins at the physical edge. The bar
   reserves the configured thickness plus that space. Window gaps never move the bar.
+- Set `"stationFlushEdge": true` under `bar` in `~/.config/omarchy/shell.json` to
+  remove that margin for the default style. At 100% width
+  the bar spans the full screen edge. Pill bars keep their spacing.
 - A side change reflows in place, so an open panel survives. While the panel is open,
   `config.bars` is authoritative and the shell config write waits for close.
 - The panel follows the current bar edge and configured thickness. The host positions
