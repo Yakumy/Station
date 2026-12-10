@@ -54,6 +54,7 @@ QtObject {
   property QtObject popups: QtObject { property color background: "black"; property color border: "white"; property color text: "white" }
   property QtObject menu: QtObject { property color background: "black"; property color text: "white"; property color border: "white"; property color selectedBackground: "grey"; property color selectedText: "white" }
   property string accent: "white"
+  property string urgent: "red"
 }
 ''')
     (commons / 'Border.qml').write_text('''pragma Singleton
@@ -100,6 +101,14 @@ Item {
     function setMonitorBarPosition(name, position) {}
     property var barCalls: []
     property bool refuseBar: false
+    property string hostBar: "omarchy.bar"
+    property string hostedBarPosition: "top"
+    property var hostedCalls: []
+    function setHostedBarPosition(position) {
+      hostedCalls = hostedCalls.concat([position])
+      hostedBarPosition = position
+      return "ok"
+    }
     function setMonitorBarEnabled(name, enabled) {
       barCalls = barCalls.concat([name + ":" + enabled])
       if (refuseBar) return "last-bar"
@@ -125,6 +134,7 @@ Item {
   QtObject {
     id: barPanelRoot
     property var service: service
+    property real regionPadH: Style.space(24)
     property real disabledOpacity: 0.5
     property real space2: 2
     property real space4: 4
@@ -146,6 +156,11 @@ Item {
     function initTestCase() { failOnWarning(/.*/) }
     function init() {
       service.state = "idle"
+      service.hostBar = "omarchy.bar"
+      service.hostedBarPosition = "top"
+      service.hostedCalls = []
+      barLayout.hosted = false
+      barLayout.barToggleError = ""
       panelScroll.cancelFlick()
       panelScroll.contentY = 0
       layout.selectedDisplayName = ""
@@ -234,6 +249,47 @@ Item {
       barLayout.applyPendingBar()
       compare(service.barCalls[1], "eDP-1:false")
       resetBars()
+    }
+    function test_hosted_arrow_turns_every_monitor_at_once() {
+      init()
+      service.displayDraft = [
+        {name:"eDP-1", x:0, y:0, width:1920, height:1080, scale:1, transform:0, enabled:true, lane:1},
+        {name:"HDMI-A-2", x:1920, y:0, width:1920, height:1080, scale:1, transform:0, enabled:true, lane:2}
+      ]
+      barLayout.hosted = true
+      service.hostedBarPosition = "right"
+      wait(10)
+      compare(barCard("eDP-1").barSetting.position, "right")
+      compare(barCard("HDMI-A-2").barSetting.position, "right")
+      var arrow = findChild(barCard("HDMI-A-2"), "barPositionArrowArea-HDMI-A-2-bottom")
+      verify(arrow !== null)
+      barLayout.requestBarPosition("HDMI-A-2", "bottom")
+      compare(service.hostedCalls.join(), "bottom")
+      compare(barCard("eDP-1").barSetting.position, "bottom", "Both monitors move together")
+      compare(barCard("HDMI-A-2").barSetting.position, "bottom", "Both monitors move together")
+    }
+    function test_hosted_switch_reports_the_option_is_unavailable() {
+      init()
+      service.displayDraft = [
+        {name:"eDP-1", x:0, y:0, width:1920, height:1080, scale:1, transform:0, enabled:true, lane:1},
+        {name:"HDMI-A-2", x:1920, y:0, width:1920, height:1080, scale:1, transform:0, enabled:true, lane:2}
+      ]
+      barLayout.hosted = true
+      barLayout.visible = true
+      wait(10)
+      var control = barSwitch("HDMI-A-2")
+      control.toggled()
+      wait(10)
+      compare(barLayout.barToggleError, "This option is not available in Omarchy bar.")
+      var message = findChild(barLayout, "barToggleError")
+      verify(message !== null, "the refused hosted switch has an error line")
+      verify(message.visible, "the error line is visible")
+      compare(String(message.color), "#ff0000")
+      fuzzyCompare(message.x, barLayout.pad, 0.51)
+      verify(message.mapToItem(barLayout, 0, message.height).y <= barLayout.height + 0.01)
+      compare(service.barCalls.length, 0, "The switch changes nothing in a hosted bar")
+      compare(control.checked, true)
+      barLayout.visible = false
     }
     function barCard(name) {
       for (var i = 0; i < barLayout.children.length; i++)

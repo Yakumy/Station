@@ -53,13 +53,24 @@ without a pick leaves the flag set and Station's bars on.
 - The **"Bar:" dropdown** sits top right of the LAYOUT frame: `Station`, `Omarchy`, then
   every other installed bar plugin by its manifest name, from the service's `listPlugins`
   read. A bar with a service is listed dimmed, "(has a service)", and cannot be picked.
-- The snapshot carries `hostBar` (the bar shown), `barOptions` and `barChoicePending`.
-  `setHostBar(id)` accepts only a listed, hostable id, and refuses (`"busy"`) a switch
-  while a display preview or layout apply runs, because switching to a hosted bar
-  reloads Hyprland.
-- While another bar is shown, the Bar tab's controls and the layout's switches and arrows
-  are dimmed and off, not hidden, and the header reads **CONTROLS APPLY TO STATION'S BAR
-  ONLY**.
+- The snapshot carries `hostBar` (the bar shown), `hostedBarPosition` (its one edge on
+  every monitor), `barOptions` and `barChoicePending`. `setHostBar(id)` accepts only a
+  listed, hostable id, and refuses (`"busy"`) a switch while a display preview or layout
+  apply runs, because switching to a hosted bar reloads Hyprland. Choosing Omarchy's bar
+  writes `bar.position: "top"` with the choice, so the one bar enters on its top edge
+  instead of a side saved for one of Station's monitors.
+- A hosted bar is one bar on every monitor, so every monitor's bar preview shows its
+  single edge and one side arrow moves all of them. `setHostedBarPosition(side)` takes
+  only `top`, `bottom`, `left` or `right`, and writes the shell's one `bar.position`
+  after the panel closes, like every other bar control. While the panel is open,
+  `hostedBarPosition` shows the picked edge at once.
+- While another bar is shown, the appearance controls (content size, height, width,
+  background and style) stay dimmed and off, not hidden, because they belong to Station's
+  bars. The layout arrows stay active and the header reads **SIDE APPLIES TO EVERY
+  MONITOR**. The layout switch is still clickable so it can report, in urgent red at the
+  bottom left of the frame where the display layout reports its errors, **This option is
+  not available in Omarchy bar.** (or "another bar" for a third-party bar). A refused
+  Station switch reports at the same place.
 
 ## Station's widget
 
@@ -87,7 +98,8 @@ without a pick leaves the flag set and Station's bars on.
   hosted bar's `barWidgetRegistry` is a wrapper over the shell's that fills in the
   `Panel.qml` component `Bar.qml` compiles itself, as Station's own bars do. Without it
   the hosted bar keeps an empty, zero-width slot for Station.
-- While another bar is shown, Station writes no `bar.monitors` row, `bar.position` or
-  `bar.id`, takes no Bar tab edit (`"hosted"`), and applies no gap or blur rule. Leaving
-  Station's bars reloads Hyprland once to clear those rules.
+- While another bar is shown, Station writes no `bar.monitors` row or `bar.id`, takes no
+  per-monitor Bar tab edit (`"hosted"`), and applies no gap or blur rule. It writes
+  `bar.position` only for the choice (Omarchy starts on top) and for a layout side arrow.
+  Leaving Station's bars reloads Hyprland once to clear those rules.
 

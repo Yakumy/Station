@@ -19,7 +19,8 @@ function owner(bar, { fresh = false, pending = false, busy = false } = {}) {
   c.operationBusy = () => busy;
   c.scheduleReconcile = () => { c.scheduled++; };
   for (const name of ['activeShellBar', 'writeHostBar', 'setChoicePending', 'pluginsListed', 'hostable', 'firstStart',
-    'setHostBar', 'reportShownBar', 'reconcileActiveBarLayout', 'publishMonitorBars', 'commitMonitorBar']) c[name] = ownerFunction(name, c);
+    'setHostBar', 'setHostedBarPosition', 'flushPendingHostedPosition', 'reportShownBar', 'reconcileActiveBarLayout',
+    'publishMonitorBars', 'commitMonitorBar']) c[name] = ownerFunction(name, c);
   return c;
 }
 const plugins = (...bars) => [{ id: 'omarchy.bar', name: 'Bar', kinds: ['bar'], firstParty: true },
@@ -111,6 +112,38 @@ test('a switch that would reload Hyprland is refused during a display preview', 
   assert.equal(c.setHostBar('me.bar'), 'busy');
   assert.equal(c.setHostBar(''), 'ok', 'the bar already shown is no switch');
   assert.equal(c.writes, 1);
+});
+
+test('choosing Omarchy starts its one bar on top', () => {
+  const c = owner(station({ position: 'right' }));
+  c.pluginsListed(plugins());
+  assert.equal(c.setHostBar('omarchy.bar'), 'ok');
+  assert.equal(c.hostConfig.stationHost, 'omarchy.bar');
+  assert.equal(c.hostConfig.position, 'top', 'Omarchy\'s bar enters on its top edge');
+  const other = owner(station({ position: 'right' }));
+  other.pluginsListed(plugins('me.bar'));
+  assert.equal(other.setHostBar('me.bar'), 'ok');
+  assert.equal(other.hostConfig.position, 'right', 'another bar keeps its own edge');
+});
+
+test('a hosted arrow turns every monitor and writes the one edge after the panel closes', () => {
+  const c = owner({ id: 'yakumy.station', stationHost: 'omarchy.bar', position: 'right', monitors: {} });
+  c.pluginsListed(plugins());
+  c.panelWanted = true;
+  assert.equal(c.setHostedBarPosition('bottom'), 'ok');
+  assert.equal(c.writes, 0, 'the panel stays open');
+  assert.equal(c.hostedBarPosition, 'bottom', 'both monitor previews turn at once');
+  c.panelWanted = false;
+  assert.equal(c.flushPendingHostedPosition(), true);
+  assert.equal(c.hostConfig.position, 'bottom');
+  assert.equal(c.writes, 1);
+});
+
+test('Station\'s own bars refuse the hosted arrow', () => {
+  const c = owner(station());
+  c.pluginsListed(plugins());
+  assert.equal(c.setHostedBarPosition('left'), 'unavailable');
+  assert.equal(c.writes, 0);
 });
 
 test('the choice moves the logo row between the hosted bar and Station\'s', () => {

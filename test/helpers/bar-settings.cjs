@@ -39,6 +39,18 @@ function ownerFunction(name, context) {
   getter('activeHostBar', () => context.shownBar !== null && context.shownBar !== undefined
     ? String(context.shownBar) : (context.hostBar || ''));
   getter('ownBar', () => context.activeHostBar === '');
+  getter('globalBarPosition', () => {
+    const host = context.hostConfig, bar = host && (host.bar || host);
+    const value = bar && bar.position;
+    return ['top', 'bottom', 'left', 'right'].includes(value) ? value : '';
+  });
+  if (!('pendingHostedPosition' in context)) context.pendingHostedPosition = '';
+  getter('hostedBarPosition', () => {
+    if (['top', 'bottom', 'left', 'right'].includes(context.pendingHostedPosition))
+      return context.pendingHostedPosition;
+    const value = context.globalBarPosition;
+    return ['top', 'bottom', 'left', 'right'].includes(value) ? value : 'top';
+  });
   if (!('reportedLayout' in context)) context.reportedLayout = null;
   context.Store ||= require('../../lib/platform/Store.js');
   context.parseJson ||= (text, fallback) => { try { return JSON.parse(String(text || '')); } catch { return fallback; } };

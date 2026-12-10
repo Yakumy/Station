@@ -9,7 +9,7 @@ PanelUi.MonitorCanvas {
   required service
   property string selectedDisplayName: ""
   property bool narrow: false
-  // Another bar is shown in place of Station's: the switches and arrows are dimmed and off.
+  // Another bar is shown in place of Station's: one edge and no per-monitor switch.
   property bool hosted: false
   signal displaySelected(string name)
   readonly property real barEdgeGap: Style.spacing.sm
@@ -18,6 +18,42 @@ PanelUi.MonitorCanvas {
   property string pendingBarName: ""
   property bool pendingBarEnabled: false
   property string barToggleError: ""
+  readonly property real pad: tokens && tokens.regionPadH !== undefined ? tokens.regionPadH : 0
+  // A hosted bar is one bar on every monitor. `pendingHostedPosition` answers an arrow
+  // before the next service snapshot can, so both monitor previews turn together.
+  property string pendingHostedPosition: ""
+  readonly property string serviceHostedPosition: {
+    var value = service ? String(service.hostedBarPosition || "") : ""
+    return ["top", "bottom", "left", "right"].indexOf(value) !== -1 ? value : ""
+  }
+  onServiceHostedPositionChanged: {
+    if (pendingHostedPosition && pendingHostedPosition === serviceHostedPosition)
+      pendingHostedPosition = ""
+  }
+  readonly property string hostedPosition: {
+    if (["top", "bottom", "left", "right"].indexOf(pendingHostedPosition) !== -1)
+      return pendingHostedPosition
+    return serviceHostedPosition || "top"
+  }
+  readonly property string hostedBarName: service && String(service.hostBar || "") === "omarchy.bar"
+    ? "Omarchy bar" : "another bar"
+
+  function requestHostedBarEnabled() {
+    barToggleError = "This option is not available in " + hostedBarName + "."
+  }
+
+  function requestBarPosition(name, position) {
+    if (!service) return
+    displaySelected(name)
+    if (!hosted) {
+      service.setMonitorBarPosition(name, position)
+      return
+    }
+    var result = service.setHostedBarPosition(position)
+    if (result !== "ok") return
+    pendingHostedPosition = position
+    barToggleError = ""
+  }
 
   function requestBarEnabled(name, enabled) {
     if (pendingBarName && pendingBarName !== name) applyPendingBar()
@@ -52,9 +88,14 @@ PanelUi.MonitorCanvas {
       isSelected: canvas.selectedDisplayName === modelData.name
       outputEnabled: canvas.service
         ? canvas.service.displayEnabled(modelData.name) : modelData.enabled
-      readonly property var barSetting: canvas.service
+      readonly property var stationBarSetting: canvas.service
         ? canvas.service.monitorBar(modelData.name)
         : ({ enabled: true, position: "top", width: 100, height: 0, background: "solid", style: "default", contentSize: 0 })
+      // A hosted bar has one edge, size and style on every monitor.
+      readonly property var barSetting: canvas.hosted
+        ? ({ enabled: true, position: canvas.hostedPosition, width: 100, height: 0,
+             background: "solid", style: "default", contentSize: 0 })
+        : stationBarSetting
       readonly property bool barEnabled: canvas.pendingBarName === modelData.name
         ? canvas.pendingBarEnabled : barSetting.enabled === true
       readonly property int minimumBarWidth: canvas.service
@@ -91,12 +132,12 @@ PanelUi.MonitorCanvas {
           knobSize: Style.space(14)
           sizeFactor: canvas.narrow ? 0.7 : 1
           x: (parent.width - width) / 2
-          interactive: !canvas.hosted
-          opacity: interactive ? 1 : canvas.tokens.disabledOpacity
+          interactive: true
           checked: monitorCard.barEnabled
           onToggled: {
             canvas.displaySelected(monitorCard.modelData.name)
-            canvas.requestBarEnabled(monitorCard.modelData.name, !checked)
+            if (canvas.hosted) canvas.requestHostedBarEnabled()
+            else canvas.requestBarEnabled(monitorCard.modelData.name, !checked)
           }
         }
       }
@@ -156,11 +197,11 @@ PanelUi.MonitorCanvas {
         ]
         delegate: Item {
           required property var modelData
+          objectName: "barPositionArrow-" + monitorCard.modelData.name + "-" + modelData.position
           width: Style.space(28)
           height: Style.space(28)
           x: monitorCard.width * modelData.x - width / 2
           y: monitorCard.height * modelData.y - height / 2
-          opacity: canvas.hosted ? canvas.tokens.disabledOpacity : 1
           Text {
             anchors.centerIn: parent
             text: parent.modelData.glyph
@@ -171,17 +212,33 @@ PanelUi.MonitorCanvas {
             font.pixelSize: Style.font.title
           }
           MouseArea {
+            objectName: "barPositionArrowArea-" + monitorCard.modelData.name + "-" + parent.modelData.position
             anchors.fill: parent
-            enabled: !canvas.hosted
             cursorShape: Qt.PointingHandCursor
-            onClicked: {
-              canvas.displaySelected(monitorCard.modelData.name)
-              canvas.service.setMonitorBarPosition(monitorCard.modelData.name, parent.modelData.position)
-            }
+            onClicked: canvas.requestBarPosition(monitorCard.modelData.name, parent.modelData.position)
           }
         }
       }
 
     }
+  }
+
+  // The display layout's error line sits at the canvas's bottom left, in urgent red.
+  Text {
+    objectName: "barToggleError"
+    anchors.left: parent.left
+    anchors.leftMargin: canvas.pad
+    anchors.bottom: parent.bottom
+    anchors.bottomMargin: canvas.tokens && canvas.tokens.space2 !== undefined
+      ? canvas.tokens.space2 : Style.space(8)
+    width: parent.width - canvas.pad * 2
+    visible: text !== ""
+    text: canvas.barToggleError
+    textFormat: Text.PlainText
+    color: Commons.Color.urgent
+    font.family: Style.font.family
+    font.pixelSize: Style.font.caption
+    wrapMode: Text.WordWrap
+    z: 5
   }
 }

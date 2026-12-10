@@ -89,7 +89,7 @@ Column {
           anchors.verticalCenter: parent.verticalCenter
           objectName: "barLayoutPrompt"
           text: root.askBar ? "WHICH BAR WERE YOU USING?"
-            : root.hosted ? "CONTROLS APPLY TO STATION'S BAR ONLY" : "SELECT A SIDE"
+            : root.hosted ? "SIDE APPLIES TO EVERY MONITOR" : "SELECT A SIDE"
           color: root.tokens.textDim
           font.family: Style.font.family
           font.pixelSize: Style.font.caption
@@ -353,23 +353,6 @@ Column {
           }
         }
       }
-    }
-  }
-
-  Ui.PanelSeparator { width: parent.width; foreground: Commons.Color.popups.text }
-  Item {
-    width: parent.width; height: root.narrow && !layoutCanvas.barToggleError ? 0 : Style.space(64)
-    Text {
-      objectName: "barToggleError"
-      anchors.left: parent.left; anchors.leftMargin: root.pad
-      anchors.right: parent.right; anchors.rightMargin: root.pad
-      anchors.verticalCenter: parent.verticalCenter
-      text: layoutCanvas.barToggleError
-      textFormat: Text.PlainText
-      color: Commons.Color.urgent
-      font.family: Style.font.family
-      font.pixelSize: Style.font.caption
-      wrapMode: Text.WordWrap
     }
   }
 }

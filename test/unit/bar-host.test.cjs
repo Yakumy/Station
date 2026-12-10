@@ -71,7 +71,8 @@ test('bar tab is read-only for display geometry and exposes all requested contro
     assert.match(canvas, /horizontalInset: width \* 0\.1/);
     assert.match(canvas, /verticalInset: Math\.max\(height \* 0\.1, Style\.font\.caption \+ Style\.spacing\.sm \* 2\)/);
   }
-  const preview = layout.slice(layout.indexOf('id: barPreview'), layout.indexOf('\n      Text {', layout.indexOf('id: barPreview')));
+  const previewStart = layout.indexOf('id: barPreview');
+  const preview = layout.slice(previewStart, layout.indexOf('\n\n      MouseArea {', previewStart));
   assert.doesNotMatch(preview, /anchors\.(?:left|right|top|bottom)/);
   assert.match(preview, /parent\.width - canvas\.barEdgeGap \* 2/);
   assert.match(preview, /parent\.height - topInset - bottomInset/);
@@ -80,7 +81,10 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.doesNotMatch(layout, /objectName: "monitorName-/);
   assert.match(layout, /barEnabled\s*&&\s*monitorCard\.barSetting\.position/);
   assert.match(layout, /effectiveBarHeight \* canvas\.zoom/);
-  assert.match(tab, /PanelSeparator[\s\S]*Style\.space\(64\)/);
+  assert.match(layout, /objectName: "barToggleError"/);
+  assert.match(layout, /anchors\.bottom: parent\.bottom[\s\S]*?color: Commons\.Color\.urgent/,
+    'a refused bar toggle is reported on the layout canvas as the display error is');
+  assert.doesNotMatch(tab, /objectName: "barToggleError"/);
   assert.match(read('lib/panel/PanelSession.qml'), /sessionTabRestored/);
   assert.doesNotMatch(layout, /setDisplayPosition|previewLayout|drag/i);
   assert.match(host, /Variants\s*\{[\s\S]*?model: root\.hosting \? \[\] : Quickshell\.screens/);
@@ -121,9 +125,12 @@ test('bar tab is read-only for display geometry and exposes all requested contro
   assert.match(contract, /monitorBarMaximumContents: service\.monitorBarMaximumContents/);
   assert.match(contract, /reportMonitorBarMaximumContent: function/);
   assert.match(contract, /monitorBarMaximumContent: function/);
+  assert.match(contract, /hostedBarPosition: service\.hostedBarPosition/);
+  assert.match(contract, /setHostedBarPosition: function/);
   assert.match(proxy, /monitorBarMaximumContents/);
   assert.match(proxy, /function reportMonitorBarMaximumContent/);
   assert.match(proxy, /function monitorBarMaximumContent/);
+  assert.match(proxy, /function setHostedBarPosition/);
   assert.match(read('lib/bars/StationBar.qml'), /font\.pixelSize: root\.contentFontSize/);
   assert.doesNotMatch(read('lib/panel/StationPanel.qml'), /nativeContentSized/);
   assert.equal((monitorBar.match(/model: root\.targetScreen \? \[root\.targetScreen\] : \[\]/g) || []).length, 3);

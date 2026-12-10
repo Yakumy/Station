@@ -84,8 +84,22 @@ Item {
     var value = hostConfig ? (hostConfig.bar || hostConfig).position : ""
     return ["top", "bottom", "left", "right"].indexOf(value) !== -1 ? value : ""
   }
+  // A hosted bar is one bar on every monitor, so one arrow moves it everywhere. The
+  // write waits for the panel to close like every other bar control; this keeps the
+  // layout on the edge the user picked meanwhile.
+  property string pendingHostedPosition: ""
+  readonly property string hostedBarPosition: {
+    if (["top", "bottom", "left", "right"].indexOf(pendingHostedPosition) !== -1)
+      return pendingHostedPosition
+    var value = globalBarPosition
+    return ["top", "bottom", "left", "right"].indexOf(value) !== -1 ? value : "top"
+  }
   onHostBarsSignatureChanged: Qt.callLater(adoptHostBars)
-  onGlobalBarPositionChanged: Qt.callLater(syncGlobalBarPosition)
+  onGlobalBarPositionChanged: {
+    // The shell config caught up with the edge the layout already shows.
+    if (pendingHostedPosition && pendingHostedPosition === globalBarPosition) pendingHostedPosition = ""
+    Qt.callLater(syncGlobalBarPosition)
+  }
   onFocusedBarScreenNameChanged: Qt.callLater(syncFocusedBarMenu)
   onPreferencesChanged: Qt.callLater(syncFocusedBarMenu)
   onConfigLoadedChanged: { Qt.callLater(syncFocusedBarMenu); Qt.callLater(adoptHostBars) }
@@ -93,7 +107,7 @@ Item {
   Timer {
     id: publishDelay
     interval: 250
-    onTriggered: { root.flushPendingMonitorBars(); root.syncFocusedBarMenu() }
+    onTriggered: { root.flushPendingMonitorBars(); root.flushPendingHostedPosition(); root.syncFocusedBarMenu() }
   }
   function panelClosed() { publishDelay.restart() }
 
@@ -153,12 +167,15 @@ Item {
   }
 
   // Always written: this owner's copy of shell.json can be a write behind, so comparing
-  // with it could skip a real change.
-  function writeHostBar(id) {
+  // with it could skip a real change. `position` only rides along for a bar that owns one
+  // edge for every monitor, so the switch and its first edge land in one reload.
+  function writeHostBar(id, position) {
     if (typeof publishHost !== "function") return
     publishHost(function(scoped) {
       if (!scoped.bar || typeof scoped.bar !== "object") scoped.bar = {}
       scoped.bar.stationHost = id
+      if (["top", "bottom", "left", "right"].indexOf(position) !== -1)
+        scoped.bar.position = position
     })
   }
 
@@ -215,7 +232,10 @@ Item {
     if (value !== "" && !hostable(value)) return "invalid"
     if (value !== activeHostBar && typeof operationBusy === "function" && operationBusy()) return "busy"
     setChoicePending(false)
-    writeHostBar(value)
+    pendingHostedPosition = ""
+    // A hosted bar is one bar on every monitor. Omarchy's bar enters on its top edge,
+    // so a side saved for one of Station's monitors is not carried into all of them.
+    writeHostBar(value, value === "omarchy.bar" && value !== activeHostBar ? "top" : "")
     return "ok"
   }
 
@@ -493,6 +513,28 @@ Item {
     if (typeof publishHost !== "function") return "unsupported"
     flushPendingMonitorBars()
     return "ok"
+  }
+
+  // A hosted bar draws one edge on every monitor, so an arrow moves all of them and
+  // writes the shell's one `bar.position`. Like Station's own controls, the write waits
+  // for the panel to close: a shell.json write rebuilds the bar and could take the panel
+  // with it.
+  function setHostedBarPosition(position) {
+    if (["top", "bottom", "left", "right"].indexOf(position) === -1) return "invalid"
+    if (ownBar) return "unavailable"
+    if (position === hostedBarPosition) { pendingHostedPosition = ""; return "ok" }
+    pendingHostedPosition = position
+    if (!panelWanted) flushPendingHostedPosition()
+    return "ok"
+  }
+
+  function flushPendingHostedPosition() {
+    if (!pendingHostedPosition || ownBar || typeof publishHost !== "function") return false
+    var position = pendingHostedPosition
+    return publishHost(function(scoped) {
+      if (!scoped.bar || typeof scoped.bar !== "object") scoped.bar = {}
+      scoped.bar.position = position
+    }) === true
   }
 
   // Every setter ends here: save the row, then publish it to the host or defer that.

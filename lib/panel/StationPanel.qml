@@ -147,9 +147,12 @@ Ui.Panel {
   QtObject {
     id: barTabPort
     readonly property string hostBar: root.service && root.service.hostBar ? root.service.hostBar : ""
+    readonly property string hostedBarPosition: root.service && root.service.hostedBarPosition
+      ? root.service.hostedBarPosition : "top"
     readonly property var barOptions: root.service && root.service.barOptions ? root.service.barOptions : []
     readonly property bool barChoicePending: !!root.service && root.service.barChoicePending === true
     function setHostBar(id) { return root.service ? root.service.setHostBar(id) : undefined }
+    function setHostedBarPosition(position) { return root.service ? root.service.setHostedBarPosition(position) : undefined }
     readonly property var displayDraft: root.service ? root.service.displayDraft : []
     function displayEnabled(name) { return root.service ? root.service.displayEnabled(name) : undefined }
     function monitorBar(name) { return root.service ? root.service.monitorBar(name) : undefined }

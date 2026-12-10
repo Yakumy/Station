@@ -37,6 +37,8 @@ QtObject {
   readonly property string rememberedDisplayName: snapshot ? snapshot.rememberedDisplayName : ""
   readonly property var displayWidgetEnabled: snapshot ? snapshot.displayWidgetEnabled : null
   readonly property string hostBar: snapshot && snapshot.hostBar ? snapshot.hostBar : ""
+  readonly property string hostedBarPosition: snapshot && snapshot.hostedBarPosition
+    ? String(snapshot.hostedBarPosition) : "top"
   readonly property var barOptions: snapshot && Array.isArray(snapshot.barOptions) ? snapshot.barOptions : []
   readonly property bool barChoicePending: snapshot ? snapshot.barChoicePending === true : false
   readonly property var workspaceWidgetEnabled: snapshot ? snapshot.workspaceWidgetEnabled : null
@@ -119,6 +121,7 @@ QtObject {
   function setPanelTransferUntil(value) { return call("setPanelTransferUntil", [value]) }
   function setRememberedTab(value) { return call("setRememberedTab", [value]) }
   function setHostBar(id) { return call("setHostBar", [id]) }
+  function setHostedBarPosition(position) { return call("setHostedBarPosition", [position]) }
   // Bar.qml reports the bar it shows through the bridge itself; listed so the surface stays one.
   function reportShownBar(id, chosen, rowSaved) { return call("reportShownBar", [id, chosen, rowSaved]) }
   function setRememberedDisplayName(value) { return call("setRememberedDisplayName", [value]) }

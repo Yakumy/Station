@@ -81,6 +81,8 @@ Item {
   readonly property alias displayWidgetEnabled: leases.displayWidgetEnabled
   // The bar shown in place of Station's: "" for Station's own bars.
   readonly property string hostBar: barSettings.activeHostBar
+  // A hosted bar's one edge on every monitor.
+  readonly property string hostedBarPosition: barSettings.hostedBarPosition
   readonly property var barOptions: barSettings.barOptions
   readonly property bool barChoicePending: barSettings.choicePending
   readonly property alias workspaceWidgetEnabled: leases.workspaceWidgetEnabled
@@ -814,6 +816,7 @@ Item {
     if (panelWanted) panel.setPanelTransferUntil(Date.now() + 3000)
     return barSettings.setHostBar(id)
   }
+  function setHostedBarPosition(position) { return barSettings.setHostedBarPosition(position) }
   function reportShownBar(id, chosen, rowSaved) { return barSettings.reportShownBar(id, chosen, rowSaved) }
   function setRememberedDisplayName(value) { return panel.setRememberedDisplayName(value) }
   function acknowledgePanelEvacuation(serial, screenName) { return panel.acknowledgePanelEvacuation(serial, screenName) }
@@ -896,6 +899,7 @@ Item {
       stockLease: root.persisted.stockLease, stockDisableAttempts: leases.stockDisableAttempts,
       stockDisableRunning: leases.stockDisableRunning, displayLease: root.persisted.displayLease,
       displayDisableAttempts: leases.displayDisableAttempts, displayDisableRunning: leases.displayDisableRunning,
-      displayWidgetEnabled: root.displayWidgetEnabled, hostBar: root.hostBar }) }
+      displayWidgetEnabled: root.displayWidgetEnabled, hostBar: root.hostBar,
+      hostedBarPosition: root.hostedBarPosition }) }
   }
 }

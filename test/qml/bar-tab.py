@@ -41,11 +41,14 @@ ShellRoot {
     function monitorBarMaximumContent(name) { return 24 }
     property bool refuseBar: false
     property string hostBar: ""
+    property string hostedBarPosition: "right"
     property bool barChoicePending: true
     property var barOptions: [{id: "", name: "Station", enabled: true}, {id: "omarchy.bar", name: "Omarchy", enabled: true},
       {id: "me.bar", name: "Me", enabled: true}, {id: "big.bar", name: "Big (has a service)", enabled: false}]
     property var picks: []
+    property var hostedPicks: []
     function setHostBar(id) { picks = picks.concat([id]); barChoicePending = false; return "ok" }
+    function setHostedBarPosition(position) { hostedPicks = hostedPicks.concat([position]); return "ok" }
     function setMonitorBarEnabled() { return refuseBar ? "last-bar" : "ok" }
     function setMonitorBarPosition() { return "ok" }
     function setMonitorBarWidth() { return "ok" }
@@ -110,22 +113,46 @@ ShellRoot {
       Qt.callLater(function() {
         var answered = fakeService.picks.join(",") === "" && fakeService.picks.length === 1
           && prompt.text === "SELECT A SIDE" && !tab.askBar
-        fakeService.hostBar = "me.bar"
+        fakeService.hostBar = "omarchy.bar"
         Qt.callLater(function() {
-          var slider = null, toggle = null
+          var slider = null, toggle = null, layout = null
           function scan(node) {
             if (!slider && node.onReleased !== undefined && node.integer !== undefined) slider = node
             if (!toggle && node.objectName === "barEnabledSwitch") toggle = node
+            if (!layout && typeof node.requestBarPosition === "function") layout = node
             var children = node.children || []
             for (var i = 0; i < children.length; i++) scan(children[i])
           }
           scan(tab)
-          var dimmed = slider && !slider.enabled && slider.opacity < 1 && toggle && !toggle.interactive
+          function barSides() {
+            return ["eDP-1", "HDMI-A-2"].map(function(name) {
+              var preview = findObject(tab, "barPreview-" + name)
+              return preview && preview.parent.barSetting.position
+            }).join(",")
+          }
+          var dimmed = slider && !slider.enabled && slider.opacity < 1 && toggle && toggle.interactive
             && findObject(tab, "barStyleDropdown").enabled === false
-          if (answered && dimmed && prompt.text === "CONTROLS APPLY TO STATION'S BAR ONLY")
+          var arrow = findObject(tab, "barPositionArrowArea-HDMI-A-2-bottom")
+          if (answered && dimmed && arrow && prompt.text === "SIDE APPLIES TO EVERY MONITOR"
+              && barSides() === "right,right")
             console.log("BAR_HOSTED_CONTROLS_OK")
-          else console.log("BAR_HOSTED_CONTROLS_BAD:" + answered + ":" + dimmed + ":" + prompt.text)
-          fakeService.hostBar = ""
+          else console.log("BAR_HOSTED_CONTROLS_BAD:" + answered + ":" + dimmed + ":" + prompt.text + ":" + barSides())
+          // One arrow turns both monitors at once. A hosted bar has one edge.
+          layout.requestBarPosition("HDMI-A-2", "bottom")
+          Qt.callLater(function() {
+            var sides = barSides()
+            var error = findObject(tab, "barToggleError")
+            toggle.toggled()
+            Qt.callLater(function() {
+              if (fakeService.hostedPicks.join(",") === "bottom" && sides === "bottom,bottom"
+                  && error.text === "This option is not available in Omarchy bar."
+                  && error.color === Commons.Color.urgent && error.visible)
+                console.log("BAR_HOSTED_SIDE_AND_NOTICE_OK")
+              else console.log("BAR_HOSTED_SIDE_AND_NOTICE_BAD:" + fakeService.hostedPicks.join(",") + ":"
+                + sides + ":" + (error && error.text) + ":" + (error && error.visible))
+              fakeService.hostBar = ""
+            })
+          })
         })
       })
     }
@@ -212,6 +239,7 @@ ShellRoot {
     print(result.stdout)
     print(output)
     if "BAR_TAB_RENDER_OK" not in result.stdout or (not tour and any(token not in result.stdout for token in
-            ("BAR_DROPDOWN_BINDING_OK", "BAR_LAST_BAR_NOTICE_OK", "BAR_HOST_QUESTION_OK", "BAR_HOSTED_CONTROLS_OK"))) or any(token in result.stdout for token in
+            ("BAR_DROPDOWN_BINDING_OK", "BAR_LAST_BAR_NOTICE_OK", "BAR_HOST_QUESTION_OK", "BAR_HOSTED_CONTROLS_OK",
+             "BAR_HOSTED_SIDE_AND_NOTICE_OK"))) or any(token in result.stdout for token in
             ("ERROR", "ReferenceError", "TypeError", "Binding loop", "Unable to assign", "grabToImage:")):
         raise SystemExit(1)
