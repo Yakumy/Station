@@ -30,10 +30,17 @@ Rules for applying binds:
 
 Conflict sources, in order:
 
-1. `omarchy menu keybindings --print`. This is the identity source, because
-   `hyprctl binds -j` cannot identify Lua `code:` keys.
-2. `hyprctl binds -j` as a cross-check for plain keys.
+1. `omarchy menu keybindings --print`. This is the identity source: it covers
+   Station's own binds and resolves Lua `code:` keys to a display key.
+2. `hyprctl binds -j` as a cross-check, matching `code:` keys by keycode. It keeps
+   the description Omarchy wrote (English), which is what decides whether a combo
+   is a stock default.
 3. A scan of `~/.config/hypr/bindings.lua`.
+
+The menu prints descriptions in the Omarchy language, so a stock default arrives
+translated and cannot read like a stock owner. When `hyprctl` knows the combo its
+untranslated description settles the question; the menu decides otherwise. A
+personal description stays untranslated in both listings, so it still conflicts.
 
 Station ignores entries whose description starts with `Station:`.
 

@@ -8,6 +8,11 @@ Saved settings stay as they are.
   Station keeps the theme's text color where Omarchy would add its mist gradient.
 - Show a monitor with no saved bar background as Omarchy 4.6 does: clear, unless the
   older `transparent: false` setting asks for a solid bar.
+- Treat a stock shortcut as Omarchy's even when the menu prints it in another
+  language: the compositor's untranslated description now settles who owns the
+  combo, so Station replaces `Super+1…0` and the workspace-monitor arrows instead
+  of reporting them as conflicts, and removes the arrows as intended. Reported by
+  @acezhe.
 - Keep an approved replacement shortcut approved after the configuration reloads, instead
   of showing it as a conflict again. Fixed by @Abolfazlrwm in #32.
 - Stop a bar on a switched-off monitor from keeping blur forced on. Fixed by @Abolfazlrwm
