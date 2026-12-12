@@ -882,9 +882,10 @@ Item {
   readonly property int barSize: Math.max(defaultBarSize, cutoutFloor, Math.min(maximumBarSize,
     requestedHeight > 0 ? requestedHeight : defaultBarSize))
   // A bar with a visible surface (Pill, Solid or Blur) floats a safe distance from the
-  // monitor edge and its ends, and reserves that distance too. A Transparent default
-  // bar starts at the physical edge.
-  readonly property real edgeInset: barStyle === "pill" || backgroundMode !== "transparent"
+  // monitor edge and its ends, and reserves that distance too. The default bar
+  // can start at the physical edge by opting out of the inset.
+  readonly property bool flushEdge: barStyle === "default" && (barConfig || {}).stationFlushEdge === true
+  readonly property real edgeInset: !flushEdge && (barStyle === "pill" || backgroundMode !== "transparent")
     ? Math.round(Style.space(8)) : 0
   // Pill's islands keep the space at the ends themselves, inside the full length.
   readonly property real endInset: barStyle === "pill" ? 0 : edgeInset
