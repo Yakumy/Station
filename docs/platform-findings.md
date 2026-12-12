@@ -17,7 +17,7 @@ This page records how Hyprland, Omarchy and Quickshell actually behave, so nobod
 | [Display preview and Keep investigations](platform/display-transactions.md) | Crashes and repairs in preview, Keep, reload-safe persistence and cold-start geometry. | 2700 |
 | [Hyprland configuration, events and startup](platform/hyprland-config.md) | hyprctl eval and Lua config, reload effects, socket2 events, cold start, untrusted text, setting authority. | 2100 |
 | [Station indicator and app icons](platform/indicator.md) | Open-app feed, icon sources and focus styling, indicator latency and live workspace. | 1600 |
-| [Keybinding behavior](platform/keybindings.md) | How Hyprland and Omarchy report, register and remove binds, code: keys, modifier order. | 1100 |
+| [Keybinding behavior](platform/keybindings.md) | How Hyprland and Omarchy report, register and remove binds, code: keys, modifier order. | 1200 |
 | [Monitor behavior](platform/monitors.md) | hl.monitor rules, modes, mirror, disable, availableModes, stale outputs, ten-bit, crashes seen while switching. | 1800 |
 | [Panel across bar rebuilds](platform/panel-rebuilds.md) | Why an open panel closed or jumped to another output when the bar or a stock widget changed. | 1400 |
 | [Panel popout, canvas and controls](platform/panel.md) | KeyboardPanel structure and sizing, pointer input on the layout canvas, host dropdown and slider behavior, brightness and text size commands. | 2500 |

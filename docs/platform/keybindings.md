@@ -8,6 +8,7 @@
 |---|---|
 | `hyprctl eval 'o.bind("SUPER + code:10", "desc", "notify-send x")'` returns `ok`; a **real physical** Super+1 press fired it. | [LIVE] |
 | `hyprctl binds -j` reports Lua binds with `dispatcher: "__lua"`, an opaque `arg` (an id such as `17`), `modmask` (SUPER = 64), and `description`. For `code:` binds `key` is `""` and `keycode` is `0`; for a named key such as `F11` `key` shows `"F11"`. **The JSON cannot tell you which keycode a Lua bind uses.** A `jq` filter on `key == "code:10"` or `"10"` matches nothing. | [LIVE] |
+| On Hyprland 0.57.2 `hyprctl binds -j` reports a `code:` bind with `key:""`, its real `keycode` (10…19) and the English `description` it was written with; the menu translates that description instead. Station matches `code:` combos by keycode so the English description can classify a stock bind even when the menu is localized. | [LIVE] |
 | `hl.bind("SUPER + code:10", …)` through the raw API produced an entry with empty key and keycode 0; the Omarchy wrapper `o.bind` is what Omarchy itself uses and what works. | [LIVE] |
 | Synthetic keypresses (virtual input) did **not** trigger binds in the test harness. Test bindings with a human keypress. | [LIVE] |
 | `hyprctl reload` removes runtime binds (both `hl.bind` and `o.bind`). `configreloaded` follows; re-apply afterwards. | [LIVE] |

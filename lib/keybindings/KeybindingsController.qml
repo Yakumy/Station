@@ -5,7 +5,8 @@ import "Binds.js" as Binds
 
 // Owns the keybinding conflict check and runtime application, once per
 // configuration generation. `omarchy menu keybindings --print` is the conflict
-// identity; `hyprctl binds -j` cannot identify Lua `code:` keys.
+// identity; `hyprctl binds -j` reports the same binds with the untranslated
+// descriptions Omarchy wrote, which settle whether a combo is a stock default.
 Item {
   id: root
   property bool started: false

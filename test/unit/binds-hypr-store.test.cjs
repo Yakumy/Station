@@ -17,9 +17,24 @@ test('binding normalization ignores modifier order and aliases arrows', () => {
 test('hyprctl and literal Lua fallbacks can add conflicts', () => {
   const hypr = B.parseHypr(JSON.stringify([{ modmask: 68, key: 'LEFT', keycode: 0, description: 'group' },
     { modmask: 64, key: '', keycode: 10, description: 'code bind' }]));
-  assert.deepEqual(hypr, [{ combo: 'SUPER+CTRL+LEFT', description: 'group', source: 'hyprctl' }]);
+  assert.deepEqual(hypr, [{ combo: 'SUPER+CTRL+LEFT', description: 'group', source: 'hyprctl' },
+    { combo: 'SUPER+CODE:10', description: 'code bind', source: 'hyprctl' }]);
   assert.deepEqual(B.parseLua('-- o.bind("SUPER + Z")\no.bind("SUPER + X", "Mine", "cmd")'),
     [{ combo: 'SUPER+X', description: 'Personal bindings.lua', source: 'lua' }]);
+});
+
+test('a localized menu still classifies stock defaults from hyprctl descriptions', () => {
+  const menu = { ok: true, text: 'SUPER + 1 → 切换到工作区 1\nSUPER ALT SHIFT + LEFT → 将工作区移至左侧显示器' };
+  const hypr = B.parseHypr(JSON.stringify([
+    { modmask: 64, key: '', keycode: 10, description: 'Switch to workspace 1' },
+    { modmask: 73, key: 'LEFT', keycode: 0, description: 'Move workspace to left monitor' }]));
+  assert.equal(B.classify('SUPER + code:10', menu, hypr).status, 'replacement');
+  assert.equal(B.classify('SUPER + SHIFT + ALT + LEFT', menu, hypr).status, 'replacement');
+  assert.equal(B.classify('SUPER + code:10', menu, []).status, 'conflict');
+  assert.equal(B.classify('SUPER + code:10', { ok: true, text: 'SUPER + 1 → 我的脚本' },
+    [{ combo: 'SUPER + 1', description: '我的脚本', source: 'hyprctl' }]).status, 'conflict');
+  assert.equal(B.classify('SUPER + code:10', menu,
+    hypr.concat([{ combo: 'SUPER + code:10', source: 'lua' }])).status, 'conflict');
 });
 
 test('custom bindings retain action identity and stop being automatic replacements', () => {

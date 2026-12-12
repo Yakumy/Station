@@ -15,7 +15,7 @@ behavior. If the code disagrees, one of them has a bug, so find out which. The
 | [Color Match](contracts/color-match.md) | ICC profile controls, what each one changes in the profile, storage, live apply and rollback. | 1100 |
 | [Display edits](contracts/displays.md) | Modes, geometry, the marked block in monitors.lua, preview, evacuation, Keep and Revert, the internal Off flag, enabling outputs, screen recovery. | 2400 |
 | [Station indicator and open apps](contracts/indicator.md) | How fresh the bar's station number is, indicator styles, Compact mode, app icons, drawer. | 1000 |
-| [Keybindings](contracts/keybindings.md) | Default combos, IPC methods, conflict sources and statuses, unbind rules, the key picker. | 900 |
+| [Keybindings](contracts/keybindings.md) | Default combos, IPC methods, conflict sources and statuses, unbind rules, the key picker. | 1100 |
 | [Stock widgets, restart and removal](contracts/lifecycle.md) | Hiding and restoring Omarchy's own widgets (leases), what a restart keeps, what removal cleans up. | 800 |
 | [Panel](contracts/panel.md) | Frame size, styles, tabs, keys, the Workspaces tab, dropdown scroll hints, text size, brightness, reopening after a bar rebuild. | 2000 |
 | [Wallpaper](contracts/wallpaper.md) | Modes and controls, theme and background choosers, framing, Span, Follow, theme intros, image safety. | 2200 |
