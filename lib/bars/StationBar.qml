@@ -24,12 +24,20 @@ Item {
   property string indicatorStyle: "prefixed"
   // The numerals bjarneo's kanji-workspaces widget paints, in workspace order.
   readonly property var kanjiNumerals: ["一", "二", "三", "四", "五", "六", "七", "八", "九", "十"]
-  readonly property var hyprMonitor: {
+  // A screen can outlive its Hyprland monitor during a dock change. Keep
+  // output ownership independent of the monitor used for the active marker.
+  readonly property string screenName: {
+    if (bar && "targetScreenName" in bar && bar.targetScreenName) return bar.targetScreenName
     var window = root.QsWindow.window
-    var screen = window ? window.screen : null
-    return screen ? Hyprland.monitorFor(screen) : null
+    return window && window.screen ? String(window.screen.name || "") : ""
   }
-  readonly property string screenName: hyprMonitor ? String(hyprMonitor.name || "") : ""
+  readonly property var hyprMonitor: {
+    if (!screenName) return null
+    var monitors = Hyprland.monitors.values
+    for (var i = 0; i < monitors.length; i++)
+      if (monitors[i].name === screenName) return monitors[i]
+    return null
+  }
   readonly property int outputIndex: workspaceMap && Array.isArray(workspaceMap.outputs)
     ? workspaceMap.outputs.indexOf(screenName) : -1
   readonly property bool perOutput: Grid.mode(workspaceMap) !== "station" && outputIndex !== -1

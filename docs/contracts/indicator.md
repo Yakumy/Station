@@ -13,6 +13,11 @@ out-of-map workspace keeps the confirmed station. The service still changes
 `currentStation` only after its compositor batch succeeds, so the saved station never
 predicts a switch.
 
+The bar takes its output name from the bar host or the widget's screen. During a
+reconnect, it keeps the output's own numbers and apps even if Hyprland has no
+matching monitor yet. The active marker follows the matching monitor as soon as
+it appears in the live monitor list.
+
 A replacement-bar widget also samples the confirmed scalar every 50 ms through a
 detached bridge read, as the fallback above. It does not copy the app lists or panel
 snapshot at that rate. Full snapshots retain their 150 ms open/listed and 1 s closed
