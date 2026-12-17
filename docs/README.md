@@ -36,7 +36,7 @@ python3 docs/find.py contracts/bars#controls   # print one section
 | [Decisions](decisions.md) | Why design choices were made, where historical records are, open questions. | 2800 |
 | [Design system](design-system.md) | The UI rules: no private palette, actions and choices, corners, elevation, spacing, do-not list, acceptance. Index of the design pages. | 2900 |
 | [Qualify a change on real hardware](hardware-testing.md) | Prepare, capture, cases to run, restore, operator results. Asks the user first. | 1400 |
-| [Omarchy's bar and Station's bar](omarchy-bar.md) | How Station's bar is compared with Omarchy's, how to close a gap, what Station adds, its own widgets. | 1600 |
+| [Omarchy's bar and Station's bar](omarchy-bar.md) | How Station's bar is compared with Omarchy's, how to close a gap, what Station adds, its own widgets. | 1700 |
 | [Platform findings](platform-findings.md) | How Hyprland, Omarchy and Quickshell behave: evidence tags, tested versions, known traps, what was never tested. Index of the per-topic findings. | 2900 |
 | [Releasing](releasing.md) | Update the installed plugin, publish dev and main, submit to the marketplace. | 1100 |
 | [Testing](testing.md) | Run the checks, test layout, QML harnesses, CI, evidence tags, coverage gaps. | 1900 |
