@@ -14,7 +14,7 @@ behavior. If the code disagrees, one of them has a bug, so find out which. The
 | [Bars](contracts/bars.md) | Per-monitor bars: sections, dragging, click targets, plugin widgets, presence, position, size, style, background and blur. | 2300 |
 | [Color Match](contracts/color-match.md) | ICC profile controls, what each one changes in the profile, storage, live apply and rollback. | 1100 |
 | [Display edits](contracts/displays.md) | Modes, geometry, the marked block in monitors.lua, preview, evacuation, Keep and Revert, the internal Off flag, enabling outputs, screen recovery. | 2400 |
-| [A hosted bar](contracts/hosted-bar.md) | Running the user's own bar, or Omarchy's, inside Station's bar entry: bar.stationHost, the first start's question, the Bar tab's Bar: dropdown, Station's widget there, removal. | 1900 |
+| [A hosted bar](contracts/hosted-bar.md) | Running the user's own bar, or Omarchy's, inside Station's bar entry: bar.stationHost, the first start's question, the Bar tab's Bar: dropdown, Station's widget there, removal. | 2000 |
 | [Station indicator and open apps](contracts/indicator.md) | How fresh the bar's station number is, indicator styles, Compact mode, app icons, drawer. | 1000 |
 | [Keybindings](contracts/keybindings.md) | Default combos, IPC methods, conflict sources and statuses, unbind rules, the key picker. | 900 |
 | [Stock widgets, restart and removal](contracts/lifecycle.md) | Hiding and restoring Omarchy's own widgets (leases), what a restart keeps, what removal cleans up. | 900 |

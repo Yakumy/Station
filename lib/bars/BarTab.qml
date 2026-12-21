@@ -155,7 +155,10 @@ Column {
           anchors.leftMargin: geometry.headingHeight
           anchors.verticalCenter: parent.verticalCenter
           width: parent.width - Style.space(56)
-          text: root.selectedDisplay ? "Selected: " + root.selectedDisplay.name : "No monitor selected"
+          objectName: "barControlsHeading"
+          // The controls are off while another bar is shown: they belong to Station's bars.
+          text: root.hosted ? "Only works for Station bar"
+            : root.selectedDisplay ? "Selected: " + root.selectedDisplay.name : "No monitor selected"
           color: root.tokens.textPrimary
           font.family: Style.font.family
           font.pixelSize: Style.font.caption

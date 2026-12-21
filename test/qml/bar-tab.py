@@ -111,8 +111,9 @@ ShellRoot {
       // Picking the bar already shown still answers.
       dropdown.picked("")
       Qt.callLater(function() {
+        var heading = findObject(tab, "barControlsHeading")
         var answered = fakeService.picks.join(",") === "" && fakeService.picks.length === 1
-          && prompt.text === "SELECT A SIDE" && !tab.askBar
+          && prompt.text === "SELECT A SIDE" && !tab.askBar && heading.text.indexOf("Selected: ") === 0
         fakeService.hostBar = "omarchy.bar"
         Qt.callLater(function() {
           var slider = null, toggle = null, layout = null
@@ -134,9 +135,9 @@ ShellRoot {
             && findObject(tab, "barStyleDropdown").enabled === false
           var arrow = findObject(tab, "barPositionArrowArea-HDMI-A-2-bottom")
           if (answered && dimmed && arrow && prompt.text === "SIDE APPLIES TO EVERY MONITOR"
-              && barSides() === "right,right")
+              && barSides() === "right,right" && heading.text === "Only works for Station bar")
             console.log("BAR_HOSTED_CONTROLS_OK")
-          else console.log("BAR_HOSTED_CONTROLS_BAD:" + answered + ":" + dimmed + ":" + prompt.text + ":" + barSides())
+          else console.log("BAR_HOSTED_CONTROLS_BAD:" + answered + ":" + dimmed + ":" + prompt.text + ":" + barSides() + ":" + heading.text)
           // One arrow turns both monitors at once. A hosted bar has one edge.
           layout.requestBarPosition("HDMI-A-2", "bottom")
           Qt.callLater(function() {
