@@ -30,8 +30,8 @@ simpler one. -->
 - Changes a saved format: `shell.json`, Station's config or state, `monitors.lua` or
   `looknfeel.lua`. Old settings still load as: …
 - Reloads Hyprland, or changes outputs, binds or workspaces at runtime.
-- Changes the bar. Compared with Omarchy's bar
-  (`python3 test/lint/bar-upstream.py --latest`): …
+- Changes the bar. Compared with the installed stable Omarchy's bar
+  (`python3 test/lint/bar-upstream.py`): …
 - Changes the bridge contract (`lib/panel/ServiceContract.js`, the proxies and the bridge
   tests, together).
 - Runs a command. Arguments are argv arrays or validated positional arguments, never

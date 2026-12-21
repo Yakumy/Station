@@ -1,11 +1,11 @@
 """Has Omarchy's bar moved on since Station's was last brought up to it?
 
     test/lint/bar-upstream.py            compare the pin with the installed Omarchy
-    test/lint/bar-upstream.py --latest   compare it with Omarchy's development branch
     test/lint/bar-upstream.py --pin DIR  re-pin to an Omarchy checkout, after porting
 
-A difference fails. Close it as docs/omarchy-bar.md describes. Without Omarchy, the
-first form skips. Only --latest uses the network, and it sends nothing but the request.
+Station follows Omarchy's stable releases, so it compares with the installed Omarchy,
+never with Omarchy's development branch. A difference fails. Close it as
+docs/omarchy-bar.md describes. Without Omarchy, the first form skips.
 """
 from pathlib import Path
 import datetime
@@ -15,7 +15,6 @@ import os
 import re
 import subprocess
 import sys
-import tempfile
 
 ROOT = Path(__file__).resolve().parents[2]
 FIXTURE = ROOT / "test/fixtures/omarchy-bar"
@@ -31,18 +30,6 @@ def installed():
         if path and (Path(path) / FOLDER / "Bar.qml").is_file():
             return Path(path)
     return None
-
-
-def latest(pin, paths):
-    """The files at the tip of Omarchy's development branch, and that tip."""
-    with tempfile.TemporaryDirectory(prefix="station-omarchy-") as folder:
-        subprocess.run(["git", "clone", "--quiet", "--bare", "--depth=1", "--filter=blob:none", "--single-branch",
-                        "--branch", pin["branch"], pin["source"], folder], check=True, timeout=180)
-        git = ["git", "-C", folder]
-        files = {path: subprocess.run(git + ["show", f"HEAD:{path}"], check=True, stdout=subprocess.PIPE, timeout=60).stdout
-                 for path in paths}
-        tip = subprocess.run(git + ["rev-parse", "--short", "HEAD"], check=True, text=True, stdout=subprocess.PIPE).stdout.strip()
-        return files, tip
 
 
 def gaps(pin, files, where):
@@ -85,21 +72,15 @@ def main(args):
     if args[:1] == ["--pin"] and len(args) == 2:
         repin(Path(args[1]))
         return 0
-    if args not in ([], ["--latest"]):
-        raise SystemExit(__doc__)
     if args:
-        found, tip = latest(pin, [f"{FOLDER}/{name}" for name in pin["files"]] + ["shell/shell.qml"])
-        where = f"omarchy {pin['branch']} at {tip}"
-        files = {name: found[f"{FOLDER}/{name}"] for name in pin["files"]}
-        shell = found["shell/shell.qml"].decode()
-    else:
-        omarchy = installed()
-        if not omarchy:
-            print("SKIP: no installed Omarchy shell")
-            return 0
-        where = str(omarchy)
-        files = {name: (omarchy / FOLDER / name).read_bytes() for name in pin["files"]}
-        shell = (omarchy / "shell/shell.qml").read_text()
+        raise SystemExit(__doc__)
+    omarchy = installed()
+    if not omarchy:
+        print("SKIP: no installed Omarchy shell")
+        return 0
+    where = str(omarchy)
+    files = {name: (omarchy / FOLDER / name).read_bytes() for name in pin["files"]}
+    shell = (omarchy / "shell/shell.qml").read_text()
 
     failed = False
     for name in gaps(pin, files, where):

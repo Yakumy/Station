@@ -20,12 +20,11 @@ differences**, and every commit and release checks that this is still true.
 | --- | --- | --- |
 | `test/unit/bar-upstream.test.cjs` | Station's bar differs from the pin in a way that is not listed, or a listed difference is gone | `test/run.py`, CI |
 | `test/lint/bar-upstream.py` | The installed Omarchy's bar is neither the pin nor an older reviewed release, or Omarchy's shell calls something `Bar.qml` does not have | `test/run.py` |
-| `test/lint/bar-upstream.py --latest` | The same, against Omarchy's development branch | CI job `Omarchy bar gap`, and before a release |
 | `test/qml/bar-drag.py` | Dragging, sections, the tray drawer, sides, styles, zoom, panels or reserved space misbehave on Station's real `Bar.qml` | `test/run.py qml` |
 
-CI's `Omarchy bar gap` is not a required check. Omarchy can change at any moment, and that
-must not block an unrelated fix. It still has to be closed before the next commit that
-touches the bar, and before any release.
+Station follows Omarchy's **stable** releases, never its development branch. When a stable
+update changes Omarchy's bar, `test/run.py` fails on a machine with that update until the
+gap is closed. CI has no Omarchy, so it runs the parity test only.
 
 ## Rules
 
@@ -35,7 +34,7 @@ touches the bar, and before any release.
    in a listed difference.
 2. **Every commit:** `test/run.py` must pass. It includes the parity test and the gap check
    against the installed Omarchy.
-3. **Every release:** `test/lint/bar-upstream.py --latest` must also pass.
+3. **Every release:** run `test/run.py` on the newest stable Omarchy first.
 4. **A gap is found:** close it before anything else in that commit or release. Re-pinning
    without porting hides it, and the parity test then lists everything left to port.
 5. **A new difference:** add it to `differences.json` with a reason a plugin author would
@@ -43,14 +42,15 @@ touches the bar, and before any release.
 
 ## Close a gap
 
-1. Read what changed, and why. `git log` in an Omarchy checkout gives each change's reason:
+1. Read what changed, and why. In an Omarchy checkout of the stable release you are on
+   (`omarchy version`, then `git checkout v<version>`), `git log` gives each change's reason:
 
    ```sh
-   git -C <omarchy> fetch origin
+   git -C <omarchy> fetch --tags origin
    git -C <omarchy> log -p $(python3 -c "import json;print(json.load(open('test/fixtures/omarchy-bar/pin.json'))['commit'])")..HEAD -- shell/plugins/bar/Bar.qml shell/plugins/bar/BarModel.js
    ```
 
-2. Re-pin to the checkout: `python3 test/lint/bar-upstream.py --pin <omarchy>`.
+2. Re-pin to that release: `python3 test/lint/bar-upstream.py --pin <omarchy>`.
 3. Merge Omarchy's change into Station's bar. Between the old pin and the new one, a
    three-way merge does most of it:
 

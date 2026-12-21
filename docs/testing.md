@@ -63,9 +63,9 @@ contributor pull requests on a runner attached to your desktop.
 
 Installed-host tests skip without Omarchy. Passing CI does not prove QML compilation,
 rendering or monitor behavior, so run `test/run.py all` locally before a release.
-GitHub requires this check on `main`. A second job, `Omarchy bar gap`, compares the pinned
-bar with Omarchy's development branch. It is not required, but a failure must be closed
-before a release ([Omarchy's bar](omarchy-bar.md#rules)).
+GitHub requires this check on `main`. Station follows Omarchy's stable releases only, so
+no job compares the bar with Omarchy's development branch. The gap check runs against the
+installed Omarchy in `test/run.py` ([Omarchy's bar](omarchy-bar.md#rules)).
 
 ## Evidence levels
 

@@ -39,7 +39,6 @@ python3 test/run.py qml            # portable checks and all QML harnesses
 python3 test/run.py all            # everything: needs a Wayland session
 node --test test/unit/grid.test.cjs     # one test file
 python3 test/qml/panel-session.py       # one harness
-python3 test/lint/bar-upstream.py --latest   # has Omarchy's bar moved on?
 omarchy-shell yakumy.station status     # running service state
 ```
 
@@ -59,9 +58,10 @@ not prove a live monitor transaction or final rendering. See [Testing](docs/test
   `python3 docs/find.py --index`. See [Keep the documents correct](docs/README.md#keep-the-documents-correct).
 - When a bar test fails, or something works on Omarchy's bar and not on Station's, check
   Omarchy's original bar first and bring Station's up to it.
-- On each commit and each release, compare Station's bar with Omarchy's and close any gap
-  before you continue. Other plugins are built for Omarchy's bar. See
-  [Omarchy's bar](docs/omarchy-bar.md#rules).
+- On each commit and each release, compare Station's bar with the installed Omarchy's
+  (`test/run.py` does) and close any gap before you continue. Other plugins are built for
+  Omarchy's bar. Station follows Omarchy's stable releases, never its development
+  branch. See [Omarchy's bar](docs/omarchy-bar.md#rules).
 - Report what you tested versus what you inferred. Use the evidence tags in
   [Testing](docs/testing.md#evidence-levels).
 - Before a requested commit, inspect the complete diff, stage only the task's files and

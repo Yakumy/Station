@@ -103,6 +103,15 @@ installed: a bar being installed does not mean it was in use. A fresh install wi
 bar asks once, in the Bar tab's dropdown where the answer lives, not in a popup.
 omacom/omarchy#21433 proposes `bar.previousId`; Station reads it when it is there.
 
+## Follow Omarchy's stable channel only
+
+Decided on 2026-12-21. Station supports Omarchy's stable channel (`omarchy-version-channel`
+prints `stable`), and issues are accepted only from it. Station's bar follows stable
+releases, not Omarchy's development branch: the gap check compares with the installed
+Omarchy, and a gap is closed when a stable update brings it. Following the development
+branch meant porting changes stable users would not have for weeks, and a CI job that went
+red whenever Omarchy's bar moved.
+
 ## Files over 500 lines
 
 Split a file where a part already has its own inputs, as `WallpaperSurfaces` and `TabRail`
