@@ -21,7 +21,9 @@ import Quickshell
 import qs.Commons
 import "Station/panel" as PanelUi
 ShellRoot {
-  Component.onCompleted: Qt.callLater(function() { station.open() })
+  // A closed panel builds no tab, so a bar rebuild that recreates the widget stays cheap.
+  property int closedTabs: -1
+  Component.onCompleted: Qt.callLater(function() { closedTabs = station.builtTabs; station.open() })
   FloatingWindow {
     implicitWidth: 200
     implicitHeight: 80
@@ -60,11 +62,14 @@ ShellRoot {
         if (!require(card && scroll, "missing panel objects")) return
         initial = {width:card.contentWidth, height:card.contentHeight}
         if (!require(initial.width > 0 && initial.height > 0, "empty card")) return
+        if (!require(closedTabs === 0 && station.builtTabs === 1 << station.selectedTab,
+            "only the shown tab is built: " + closedTabs + "/" + station.builtTabs)) return
       } else if (!require(card.contentWidth === initial.width && card.contentHeight === initial.height,
           "card resized on tab " + station.selectedTab)) return
       if (step < 6) {
         station.selectedTab = step
       } else if (step === 6) {
+        if (!require(station.builtTabs === 63, "each shown tab stays built: " + station.builtTabs)) return
         // Simulate expanded notices/conflicts without attaching a live service.
         var column = find(station, "stationTabContent", [])
         extra = Qt.createQmlObject('import QtQuick; Item { width: 1; height: 2000 }', column)

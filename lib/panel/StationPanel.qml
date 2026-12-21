@@ -49,8 +49,20 @@ Ui.Panel {
     + panelTokens.space1 + Math.max(1, Style.normalBorderWidth) * 3 + featureGeometry.stackedHeight
   PanelUi.FeatureGeometry { id: featureGeometry }
   readonly property bool portraitDrawerOpen: portraitPanel && ((service && service.state === "previewing")
-    || (root.selectedTab === Tabs.index("workspaces") && workspacesTab.dirty)
-    || (root.selectedTab === Tabs.index("wallpaper") && wallpaperTab.controller && wallpaperTab.controller.dirty))
+    || (root.selectedTab === Tabs.index("workspaces") && !!workspacesTab.item && workspacesTab.item.dirty)
+    || (root.selectedTab === Tabs.index("wallpaper") && !!wallpaperTab.item && !!wallpaperTab.item.controller
+      && wallpaperTab.item.controller.dirty))
+  // Each tab is built the first time the open panel shows it, and then kept, so a switch
+  // back is instant. A closed widget builds none: a bar that rebuilds its widgets, as
+  // Omarchy's does on each turn between a horizontal and a vertical edge, must not build
+  // Station's whole panel on every output before it can draw again.
+  property int builtTabs: 0
+  function buildShownTab() {
+    if (opened && Tabs.validIndex(selectedTab)) builtTabs |= 1 << selectedTab
+  }
+  onOpenedChanged: buildShownTab()
+  onSelectedTabChanged: buildShownTab()
+  function tabBuilt(id) { return (builtTabs & (1 << Tabs.index(id))) !== 0 }
 
   // Station design tokens (docs/design-system.md). Component code reads
   // these; nothing below this block hardcodes a colour, radius or step.
@@ -480,14 +492,62 @@ Ui.Panel {
             id: tabContent
             objectName: "stationTabContent"
             width: tabScroll.availableWidth
-            Displays.DisplaysTab { visible: root.selectedTab === Tabs.index("displays"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? displaysTabPort : null; selectedDisplay: root.selectedDisplay; selectedDisplayName: root.selectedDisplayName; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) }; controls: displayControls; modeValue: root.modeValue; modeOptions: root.modeOptions; changeMode: function(value) { return root.changeMode(value) } }
-            Stations.WorkspacesTab { id: workspacesTab; visible: root.selectedTab === Tabs.index("workspaces"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? workspacesTabPort : null }
-            Bars.BarTab { active: root.opened && visible; visible: root.selectedTab === Tabs.index("bar"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? barTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) } }
-            WindowsUi.WindowsTab { visible: root.selectedTab === Tabs.index("windows"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? windowsTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar }
-            ColorUi.ColorMatchTab { visible: root.selectedTab === Tabs.index("color"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? colorTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) } }
-            WallpaperUi.WallpaperTab { id: wallpaperTab; visible: root.selectedTab === Tabs.index("wallpaper"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; dismiss: function() { root.close() }; controller: root.service ? root.service.wallpaper : null }
-            Keys.KeybindingsTab { active: root.opened && visible; visible: root.selectedTab === Tabs.index("keybindings"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? keybindingsTabPort : null }
-            PanelUi.SettingsTab { visible: root.selectedTab === Tabs.index("settings"); width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? settingsTabPort : null; pluginVersion: root.pluginVersion }
+            Loader {
+              id: displaysTab
+              width: parent.width
+              visible: root.selectedTab === Tabs.index("displays")
+              active: root.tabBuilt("displays")
+              sourceComponent: Displays.DisplaysTab { width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? displaysTabPort : null; selectedDisplay: root.selectedDisplay; selectedDisplayName: root.selectedDisplayName; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) }; controls: displayControls; modeValue: root.modeValue; modeOptions: root.modeOptions; changeMode: function(value) { return root.changeMode(value) } }
+            }
+            Loader {
+              id: workspacesTab
+              width: parent.width
+              visible: root.selectedTab === Tabs.index("workspaces")
+              active: root.tabBuilt("workspaces")
+              sourceComponent: Stations.WorkspacesTab { width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? workspacesTabPort : null }
+            }
+            Loader {
+              id: barTab
+              width: parent.width
+              visible: root.selectedTab === Tabs.index("bar")
+              active: root.tabBuilt("bar")
+              sourceComponent: Bars.BarTab { active: root.opened && visible; width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? barTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) } }
+            }
+            Loader {
+              id: windowsTab
+              width: parent.width
+              visible: root.selectedTab === Tabs.index("windows")
+              active: root.tabBuilt("windows")
+              sourceComponent: WindowsUi.WindowsTab { width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? windowsTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar }
+            }
+            Loader {
+              id: colorTab
+              width: parent.width
+              visible: root.selectedTab === Tabs.index("color")
+              active: root.tabBuilt("color")
+              sourceComponent: ColorUi.ColorMatchTab { width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? colorTabPort : null; selectedDisplay: root.selectedDisplay; bar: root.bar; selectDisplay: function(name) { root.selectDisplay(name) } }
+            }
+            Loader {
+              id: wallpaperTab
+              width: parent.width
+              visible: root.selectedTab === Tabs.index("wallpaper")
+              active: root.tabBuilt("wallpaper")
+              sourceComponent: WallpaperUi.WallpaperTab { width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; dismiss: function() { root.close() }; controller: root.service ? root.service.wallpaper : null }
+            }
+            Loader {
+              id: keybindingsTab
+              width: parent.width
+              visible: root.selectedTab === Tabs.index("keybindings")
+              active: root.tabBuilt("keybindings")
+              sourceComponent: Keys.KeybindingsTab { active: root.opened && visible; width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? keybindingsTabPort : null }
+            }
+            Loader {
+              id: settingsTab
+              width: parent.width
+              visible: root.selectedTab === Tabs.index("settings")
+              active: root.tabBuilt("settings")
+              sourceComponent: PanelUi.SettingsTab { width: parent.width; narrow: root.portraitPanel; tokens: panelTokens; service: root.service ? settingsTabPort : null; pluginVersion: root.pluginVersion }
+            }
           }
         }
         PanelUi.PreviewStrip {

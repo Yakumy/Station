@@ -105,5 +105,15 @@ Dated sections are investigations, oldest first. A later one can supersede an ea
   and Station's `Bar.qml` binds it straight to the hosted bar, which `applyBarConfig()`s
   it at once. Station's own bars keep one arrangement for both orientations
   ([differences](../omarchy-bar.md#what-station-adds)), so they turn without it.
-- **[INFER]** Omarchy's bar takes as long when it is the selected bar itself. Not measured:
-  that needs Station deselected.
+- **[LIVE]** With Station disabled and Omarchy's bar selected, the same moves took 0.98 to
+  1.32 s between a horizontal and a vertical edge (two rounds each of top, left and right)
+  and under 0.1 s between top and bottom. So hosting added about 0.8 s to a turn.
+- **[QTTEST]** The extra time was Station's own widget. Omarchy's bar builds every widget
+  again in the new strip, and Station's widget (`Panel.qml`) built its whole panel, every
+  tab included, while closed. In `bar-drag` with two outputs, a hosted turn took 184 to
+  210 ms of synchronous work with Station's widget on the bar and 11 to 21 ms without it.
+  Each tab is now built the first time the open panel shows it
+  ([panel](../contracts/panel.md#frame-and-tabs)): a turn with Station's widget then took
+  37 to 44 ms, and the first open about 24 ms instead of 5 ms. Building the tabs with an
+  asynchronous `Loader` instead was one 130 ms stall: Quickshell does not spread an
+  asynchronous build across frames.

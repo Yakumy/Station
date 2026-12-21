@@ -23,6 +23,10 @@ kind, which does not inject the `anchorItem` and `bar` that `KeyboardPanel` requ
   the same preview and panel-evacuation path as the former toolbar menu.
 - The tabs are Displays, Workspaces, Bar, Windows, Color Match, Wallpaper, Keybindings and Settings. Service
   setters keep numeric tab indices, and `Tabs.js` names them for feature code.
+- Each tab is built the first time the open panel shows it, and then kept for the life of
+  the widget, so a switch back is instant. A closed widget builds no tab: a bar rebuilds
+  its widgets often (a hosted bar on each turn between a horizontal and a vertical edge),
+  and building every tab on every output made that turn about 0.8 s slower.
 - The tabs stay label-only, with no numbered keycaps or digit shortcuts. While the panel
   has focus, plain `q` or Escape closes it; Shift, Control, Alt and Meta leave the key to
   other actions. Tab and arrow navigation still work.

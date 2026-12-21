@@ -66,9 +66,11 @@ without a pick leaves the flag set and Station's bars on.
   single edge and one side arrow moves all of them. `setHostedBarPosition(side)` takes
   only `top`, `bottom`, `left` or `right`, and writes the shell's one `bar.position`
   after the panel closes, like every other bar control. While the panel is open,
-  `hostedBarPosition` shows the picked edge at once. Omarchy's bar then takes about 2 s to
-  turn between a horizontal and a vertical edge, and well under a second between opposite
-  edges: it rebuilds its strip ([measured](../platform/bar-hosting.md#a-hosted-omarchy-bar-turning-between-horizontal-and-vertical-2026-12-21)).
+  `hostedBarPosition` shows the picked edge at once. Omarchy's bar then takes about 1 s to
+  turn between a horizontal and a vertical edge, as it does on its own, and well under a
+  second between opposite edges: it rebuilds its strip and every widget in it. Station's
+  widget stays cheap to rebuild because a closed panel builds no tab
+  ([measured](../platform/bar-hosting.md#a-hosted-omarchy-bar-turning-between-horizontal-and-vertical-2026-12-21)).
 - While another bar is shown, the appearance controls (content size, height, width,
   background and style) stay dimmed and off, not hidden, because they belong to Station's
   bars. Their heading reads **Only works for Station bar** instead of the selected
