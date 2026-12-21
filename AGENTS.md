@@ -62,6 +62,10 @@ not prove a live monitor transaction or final rendering. See [Testing](docs/test
   (`test/run.py` does) and close any gap before you continue. Other plugins are built for
   Omarchy's bar. Station follows Omarchy's stable releases, never its development
   branch. See [Omarchy's bar](docs/omarchy-bar.md#rules).
+- Put README GIFs, videos and screenshots in the [README media discussion](https://github.com/Yakumy/Station/discussions/30),
+  never in git: every install clones the whole history, so a committed file is downloaded
+  for good. Upload each file there as its own comment, link its `user-attachments` URL in
+  `README.md`, and update the discussion's tables. See [README media](docs/branding.md#readme-media).
 - Report what you tested versus what you inferred. Use the evidence tags in
   [Testing](docs/testing.md#evidence-levels).
 - Before a requested commit, inspect the complete diff, stage only the task's files and

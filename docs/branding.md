@@ -104,8 +104,27 @@ theme to obtain these colors for recordings through the normal theme tokens.
 
 ## README media
 
-README screenshots and GIFs live in `docs/assets/readme/`, next to the README, so they
-need no external host. Use a GIF or a screenshot for a section, never both.
+README GIFs, videos and screenshots live in the
+[README media discussion](https://github.com/Yakumy/Station/discussions/30), never in the
+repository. `omarchy plugin add` clones the whole history, so a committed file stays in
+every install's download for good, and each new version adds to it. Small SVGs, such as
+the logo and the contest banner, stay in `docs/assets/readme/`.
+
+To add or replace a file:
+
+1. Make it outside the repository (below).
+2. Post it to the discussion as a new comment, one file per comment, that starts with a
+   label: what it is, its version and the date. GitHub has no API for attachments, so
+   the maintainer uploads it in a browser.
+3. Link its `https://github.com/user-attachments/assets/...` URL in `README.md`.
+4. Update the discussion's *In use* and *Superseded* tables, and mark the old comment
+   superseded. Never delete a comment that the README, or an older README, links to.
+
+The section GIFs and the three bar screenshots made before 2026-12-21 are still
+committed in `docs/assets/readme/`. Move each one to the discussion when it next changes,
+and delete the committed copy in the same commit as the README link.
+
+Use a GIF or a screenshot for a section, never both.
 
 Make every GIF the same way, so they read as one set:
 
@@ -119,4 +138,5 @@ Make every GIF the same way, so they read as one set:
   mostly photographs, like the wallpapers, takes 256 colors: at 128 its gradients band.
 
 The section GIFs are whole scenes of the Station film. Its Remotion project, in the
-uncommitted `video/` folder, makes them with `scripts/make-readme-gifs.py`.
+uncommitted `video/` folder, makes them with `scripts/make-readme-gifs.py` into its
+ignored `out/readme/` folder, ready to upload.
