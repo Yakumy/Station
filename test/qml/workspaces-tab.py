@@ -66,7 +66,7 @@ ShellRoot {
       id: capture
       anchors.fill: parent
       color: Commons.Color.popups.background
-      Stations.WorkspacesTab { id: tab; width: parent.width; tokens: tokens; service: fakeService }
+      Stations.WorkspacesTab { id: tab; width: Style.space(996); tokens: tokens; service: fakeService }
     }
   }
   function findObject(node, name) {

@@ -62,11 +62,14 @@ ShellRoot {
     implicitHeight: tab.implicitHeight
     color: Commons.Color.popups.background
     visible: true
+    // Hyprland tiles this window, so its width depends on the other windows on the
+    // workspace. The tab and its capture take the panel's own width instead.
     Rectangle {
       id: capture
-      anchors.fill: parent
+      width: Style.space(996)
+      height: parent.height
       color: Commons.Color.popups.background
-      ColorUi.ColorMatchTab { id: tab; width: parent.width; tokens: panel; service: fakeService
+      ColorUi.ColorMatchTab { id: tab; width: Style.space(996); tokens: panel; service: fakeService
         selectedDisplay: panel.selectedDisplay; bar: null; selectDisplay: function(name) { panel.selectDisplay(name) } }
     }
   }

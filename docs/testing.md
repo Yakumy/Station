@@ -54,6 +54,11 @@ QML harnesses cover that part.
 | `wallpaper-tab` | Mode and Follow dropdown bindings, filename hints, per-monitor selection and native-menu requests, rendered with a fake owner |
 | `window-settings`, `window-sliders`, `windows-tab` | Window owner, slider pointer events, preview exchange |
 
+A harness window is a real window on the live desktop, and Omarchy tiles it beside the other
+windows on the focused workspace, so it rarely gets the size it asks for. Give a tab under
+test the panel's width, `Style.space(996)`, not the window's: a layout check then cannot
+pass or fail with the number of windows open.
+
 ## Continuous integration
 
 `.github/workflows/checks.yml` runs `Station portable checks`: `test/run.py` plus a

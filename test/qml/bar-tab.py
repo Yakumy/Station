@@ -85,7 +85,7 @@ ShellRoot {
       id: capture
       anchors.fill: parent
       color: Commons.Color.popups.background
-      Bars.BarTab { id: tab; width: parent.width; tokens: panel; service: panel.service; selectedDisplay: panel.selectedDisplay; bar: panel.bar; selectDisplay: function(name) { panel.selectDisplay(name) } }
+      Bars.BarTab { id: tab; width: Style.space(996); tokens: panel; service: panel.service; selectedDisplay: panel.selectedDisplay; bar: panel.bar; selectDisplay: function(name) { panel.selectDisplay(name) } }
     }
   }
   function findObject(node, name) {

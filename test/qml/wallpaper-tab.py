@@ -82,7 +82,7 @@ ShellRoot {
       id: capture
       anchors.fill: parent
       color: Commons.Color.popups.background
-      WallpaperUi.WallpaperTab { id: tab; width: parent.width; tokens: tokens; controller: owner; dismiss: function() {} }
+      WallpaperUi.WallpaperTab { id: tab; width: Style.space(996); tokens: tokens; controller: owner; dismiss: function() {} }
     }
   }
   function find(node, name) {
