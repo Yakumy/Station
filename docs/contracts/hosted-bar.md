@@ -53,6 +53,9 @@ without a pick leaves the flag set and Station's bars on.
 - The **"Bar:" dropdown** sits top right of the LAYOUT frame: `Station`, `Omarchy`, then
   every other installed bar plugin by its manifest name, from the service's `listPlugins`
   read. A bar with a service is listed dimmed, "(has a service)", and cannot be picked.
+  Omarchy tells a third-party service nothing when a plugin is added or removed, so the
+  service reads the list at start and again each time the panel opens. A bar installed
+  while the shell runs is listed from the next open. That read settles no lease.
 - The snapshot carries `hostBar` (the bar shown), `hostedBarPosition` (its one edge on
   every monitor), `barOptions` and `barChoicePending`. `setHostBar(id)` accepts only a
   listed, hostable id, and refuses (`"busy"`) a switch while a display preview or layout

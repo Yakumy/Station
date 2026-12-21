@@ -224,4 +224,23 @@ Item {
   }
 
   Timer { id: leaseVerify; interval: 600; onTriggered: if (!pluginList.running) pluginList.running = true }
+
+  // The plugin list alone, for the Bar tab's choices. It settles no lease: a widget the
+  // user showed again stays shown until the next start or Settings change, as before.
+  function listPlugins() {
+    if (!started || pluginListing.running) return
+    pluginListing.running = true
+  }
+
+  Process {
+    id: pluginListing
+    command: ["omarchy-shell", "shell", "listPlugins"]
+    property string captured: ""
+    stdout: StdioCollector { waitForEnd: true; onStreamFinished: pluginListing.captured = text }
+    onRunningChanged: if (running) captured = ""
+    onExited: function(code) {
+      var list = code === 0 ? root.parseJson(pluginListing.captured, []) : []
+      if (Array.isArray(list) && list.length && typeof root.listed === "function") root.listed(list)
+    }
+  }
 }

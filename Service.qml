@@ -245,6 +245,7 @@ Item {
     savedChoicePending: root.persisted.barChoicePending === true
     persistChoicePending: function(value) { root.persisted.barChoicePending = value; store.saveState() }
     operationBusy: function() { return root.state === "previewing" || root.state === "applyingLayout" }
+    listPlugins: function() { leases.listPlugins() }
     // Station's runtime gap and blur rules belong to its own bars. A reload clears them,
     // and BarLayerSync applies them again when the bars return.
     onOwnBarChanged: if (!ownBar && root.started) Quickshell.execDetached(["hyprctl", "reload"])

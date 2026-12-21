@@ -86,6 +86,26 @@ test('the options are Station, Omarchy and every other bar; a bar with a service
   assert.equal(c.writes, 0);
 });
 
+// Omarchy tells a third-party service nothing when a plugin is added, so each panel open
+// reads the plugin list again. That listing feeds the choices only and settles no lease.
+test('a bar installed while the shell runs is a choice after the next panel open', () => {
+  const c = owner(station());
+  c.pluginsListed(plugins());
+  assert.equal(c.setHostBar('me.bar'), 'invalid', 'not installed yet');
+  c.pluginsListed(plugins('me.bar'));
+  assert.deepEqual(Array.from(c.barOptions, option => option.id), ['', 'omarchy.bar', 'me.bar']);
+  assert.equal(c.writes, 0, 'listing again writes nothing');
+  assert.equal(c.setHostBar('me.bar'), 'ok');
+
+  const controller = readFileSync('lib/bars/BarSettingsController.qml', 'utf8');
+  assert.match(controller, /onPanelWantedChanged: if \(panelWanted && typeof listPlugins === "function"\) listPlugins\(\)/);
+  assert.match(readFileSync('Service.qml', 'utf8'), /listPlugins: function\(\) \{ leases\.listPlugins\(\) \}/);
+  const leases = readFileSync('lib/bars/StockWidgetLeases.qml', 'utf8');
+  const listing = leases.slice(leases.indexOf('  function listPlugins()'));
+  assert.match(listing, /root\.listed\(list\)/);
+  assert.doesNotMatch(listing, /handleStockPlugins|stockDisable|displayDisable/, 'a panel open settles no lease');
+});
+
 test('a saved bar that is gone, or now has a service, falls back to Station\'s', () => {
   const gone = owner(station({ stationHost: 'me.bar' }));
   gone.pluginsListed(plugins());

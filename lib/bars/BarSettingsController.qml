@@ -62,6 +62,11 @@ Item {
   // every other installed bar plugin. A bar with its own service cannot be hosted:
   // Omarchy runs that service only while the bar is the selected one.
   property var barOptions: [{ id: "", name: "Station", enabled: true }, { id: "omarchy.bar", name: "Omarchy", enabled: true }]
+  // Reads the shell's plugin list again, which ends in pluginsListed. Omarchy tells a
+  // third-party service nothing when a plugin is added or removed, so each panel open
+  // reads it, and a bar installed while the shell runs is a choice the next time.
+  property var listPlugins: null
+  onPanelWantedChanged: if (panelWanted && typeof listPlugins === "function") listPlugins()
   // A first start that found another bar installed asks once which bar the user was on.
   // Saved in Station's state as `barChoicePending`; any pick answers it.
   property bool fresh: false
