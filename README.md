@@ -2,9 +2,6 @@
   <img src="assets/station-main-logo.svg" alt="Station" width="112">
   <h3>All Displays, One flow.</h3>
   <p>
-    <a href="https://contest.omarchy.org/plugins-2026-autumn"><img src="docs/assets/readme/contest-winner-banner.svg" width="100%" alt="Station won 1st place in Omarchy Plugin Contest #2, with 121 of 575 votes among 100 plugins."></a>
-  </p>
-  <p>
     <a href="https://contest.omarchy.org/plugins-2026-autumn/station"><img src="https://img.shields.io/badge/Plugin_Contest_%232-1st_place-A6B465?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNSAxNSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjRUNGMEUyIiBkPSJNMiAwaDExdjFoLTExek0wIDFoMTV2MWgtMTV6TTAgMmgxdjFoLTF6TTIgMmg1djFoLTV6TTggMmg1djFoLTV6TTE0IDJoMXYxaC0xek0wIDNoMXYxaC0xek0yIDNoNHYxaC00ek04IDNoNXYxaC01ek0xNCAzaDF2MWgtMXpNMCA0aDF2MWgtMXpNMiA0aDV2MWgtNXpNOCA0aDV2MWgtNXpNMTQgNGgxdjFoLTF6TTEgNWgxdjFoLTF6TTMgNWg0djFoLTR6TTggNWg0djFoLTR6TTEzIDVoMXYxaC0xek0zIDZoM3YxaC0zek05IDZoM3YxaC0zek00IDdoN3YxaC03ek01IDhoNXYxaC01ek02IDloM3YxaC0zek02IDEwaDN2MWgtM3pNNSAxMWg1djFoLTV6TTQgMTJoN3YxaC03ek0zIDEzaDl2MWgtOXpNMyAxNGg5djFoLTl6Ii8%2BPC9zdmc%2B" alt="1st place in Omarchy Plugin Contest #2"></a>
     <a href="https://omarchy.org"><img src="https://img.shields.io/badge/Omarchy-4.5%2B-A6B465?style=flat-square" alt="Omarchy 4.5 or later"></a>
     <a href="manifest.json"><img src="https://img.shields.io/badge/Station-4.6.0-A6B465?style=flat-square" alt="Station 4.6.0"></a>
@@ -20,6 +17,9 @@
     <a href="#color-match">Color Match</a> ·
     <a href="#wallpapers">Wallpapers</a> ·
     <a href="#keybindings">Keybindings</a>
+  </p>
+  <p>
+    <a href="https://contest.omarchy.org/plugins-2026-autumn"><img src="docs/assets/readme/contest-winner-banner.svg" width="100%" alt="Station won 1st place in Omarchy Plugin Contest #2, with 121 of 575 votes among 100 plugins."></a>
   </p>
 </div>
 
