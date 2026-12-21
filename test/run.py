@@ -19,6 +19,10 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[1]
 
 
+EMPTY_TREE = subprocess.run(["git", "hash-object", "-t", "tree", "/dev/null"], cwd=ROOT,
+                            capture_output=True, text=True, check=True).stdout.strip()
+
+
 def run(label, command):
     print(f"--- {label}", flush=True)
     result = subprocess.run(command, cwd=ROOT, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
@@ -34,7 +38,9 @@ def portable():
             run("theme tokens", ["node", "test/lint/theme-tokens.mjs"]),
             run("omarchy bar gap", [sys.executable, "test/lint/bar-upstream.py"]),
             run("documentation", [sys.executable, "docs/find.py", "--check"]),
-            run("whitespace", ["git", "diff", "--check"])]
+            # Every tracked file as it stands, against an empty tree: CI checks the whole
+            # tree too, since its shallow clone has no parent commit to compare with.
+            run("whitespace", ["git", "diff", "--check", EMPTY_TREE])]
 
 
 def harnesses():

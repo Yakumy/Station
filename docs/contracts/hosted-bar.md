@@ -110,4 +110,3 @@ without a pick leaves the flag set and Station's bars on.
   per-monitor Bar tab edit (`"hosted"`), and applies no gap or blur rule. It writes
   `bar.position` only for the choice (Omarchy starts on top) and for a layout side arrow.
   Leaving Station's bars reloads Hyprland once to clear those rules.
-

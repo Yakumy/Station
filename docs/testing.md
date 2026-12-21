@@ -62,7 +62,8 @@ pass or fail with the number of windows open.
 ## Continuous integration
 
 `.github/workflows/checks.yml` runs `Station portable checks`: `test/run.py` plus a
-whitespace check of the commit. It runs on pushes and pull requests to `main` and
+whitespace check of the commit. Its clone is shallow, so that check covers every file, as
+`test/run.py`'s own whitespace check does. It runs on pushes and pull requests to `main` and
 `dev` on a GitHub-hosted runner, with read-only permissions and no secrets. Do not run
 contributor pull requests on a runner attached to your desktop.
 
