@@ -2,13 +2,14 @@
   <img src="assets/station-main-logo.svg" alt="Station" width="112">
   <h1>All Displays, One flow.</h1>
   <p>
+    <a href="https://contest.omarchy.org/plugins-2026-autumn/station"><img src="https://img.shields.io/badge/Plugin_Contest_%232-1st_place-A6B465?style=flat-square&logo=data%3Aimage%2Fsvg%2Bxml%3Bbase64%2CPHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNSAxNSIgc2hhcGUtcmVuZGVyaW5nPSJjcmlzcEVkZ2VzIj48cGF0aCBmaWxsPSIjRUNGMEUyIiBkPSJNMiAwaDExdjFoLTExek0wIDFoMTV2MWgtMTV6TTAgMmgxdjFoLTF6TTIgMmg1djFoLTV6TTggMmg1djFoLTV6TTE0IDJoMXYxaC0xek0wIDNoMXYxaC0xek0yIDNoNHYxaC00ek04IDNoNXYxaC01ek0xNCAzaDF2MWgtMXpNMCA0aDF2MWgtMXpNMiA0aDV2MWgtNXpNOCA0aDV2MWgtNXpNMTQgNGgxdjFoLTF6TTEgNWgxdjFoLTF6TTMgNWg0djFoLTR6TTggNWg0djFoLTR6TTEzIDVoMXYxaC0xek0zIDZoM3YxaC0zek05IDZoM3YxaC0zek00IDdoN3YxaC03ek01IDhoNXYxaC01ek02IDloM3YxaC0zek02IDEwaDN2MWgtM3pNNSAxMWg1djFoLTV6TTQgMTJoN3YxaC03ek0zIDEzaDl2MWgtOXpNMyAxNGg5djFoLTl6Ii8%2BPC9zdmc%2B" alt="1st place in Omarchy Plugin Contest #2"></a>
     <a href="https://omarchy.org"><img src="https://img.shields.io/badge/Omarchy-4.5-A6B465?style=flat-square" alt="Omarchy 4.5"></a>
     <a href="manifest.json"><img src="https://img.shields.io/badge/Station-4.5.4-A6B465?style=flat-square" alt="Station 4.5.4"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-Apache%202.0-A6B465?style=flat-square" alt="Apache 2.0 license"></a>
     <a href="https://github.com/Yakumy/Station/stargazers"><img src="https://img.shields.io/github/stars/Yakumy/Station?style=flat-square&color=A6B465" alt="GitHub stars"></a>
   </p>
   <p>
-    <a href="https://contest.omarchy.org/plugins-2026-autumn/station"><img src="docs/assets/readme/contest-vote-banner.svg" width="100%" alt="Station is in the Top 100 of the Omarchy plugin contest. Your vote can take it to the Top 10. Vote before 27 Nov 2026, 16:00 UTC."></a>
+    <a href="https://contest.omarchy.org/plugins-2026-autumn"><img src="docs/assets/readme/contest-winner-banner.svg" width="100%" alt="Station won 1st place in Omarchy Plugin Contest #2, with 121 of 575 votes among 100 plugins."></a>
   </p>
   <p>
     <a href="#install-update-uninstall">Install</a> ·
@@ -77,7 +78,7 @@ customize the look. **Keybindings** lets you change any shortcut.
 
 ## Displays
 
-![Displays tab](docs/assets/readme/display-tab.png)
+![Displays tab](docs/assets/readme/display-tab.gif)
 
 Station manages up to four displays. Drag monitors to where they sit on your desk,
 rotate a screen, and choose **Extend**, **Mirror** or **Single**. Select a monitor to set its brightness, scale, resolution
@@ -123,6 +124,8 @@ they show as boxes.
 ---
 
 ## Directions
+
+![Stations Direction](docs/assets/readme/directions.gif)
 
 **Stations Direction** matches station navigation to your physical layout: LTR, RTL,
 TTB or BTT. `CTRL + SUPER + arrows` move to the next or previous station in that
@@ -175,7 +178,7 @@ Speed 0 turns animations off.
 
 ## Color Match
 
-![Color Match tab](docs/assets/readme/color-match-tab.png)
+![Color Match tab](docs/assets/readme/color-match-tab.gif)
 
 Give every monitor the look you want, from a warm, film-like tone to cool and crisp,
 or simply make all your screens show the same white. Select a monitor and adjust its

@@ -105,13 +105,18 @@ theme to obtain these colors for recordings through the normal theme tokens.
 ## README media
 
 README screenshots and GIFs live in `docs/assets/readme/`, next to the README, so they
-need no external host. Record a GIF's source video at full resolution, then export it
-at half width and 12 frames per second:
+need no external host. Use a GIF or a screenshot for a section, never both.
 
-```sh
-ffmpeg -i tab.mp4 -vf "fps=12,scale=960:-1:flags=lanczos,split[a][b];\
-[a]palettegen=max_colors=128:stats_mode=diff[p];\
-[b][p]paletteuse=dither=bayer:bayer_scale=5:diff_mode=rectangle" tab.gif
-```
+Make every GIF the same way, so they read as one set:
 
-Use a GIF or a screenshot for a section, never both.
+- 832 px wide, the width GitHub shows a README at, rendered or recorded at that size
+  rather than scaled down later.
+- 12 fps at the real speed. Never speed a GIF up. Where a frame changes the whole picture
+  (a zoom, a fade, a crossfade), keep every third frame of that run and hold each one until
+  the next.
+- Fade in from `#20262A` and out to it over 0.5 s, then rest 0.6 s on it before the loop.
+- One 128-color palette with no dithering, then `gifsicle -O3 --lossy=60`. A GIF that is
+  mostly photographs, like the wallpapers, takes 256 colors: at 128 its gradients band.
+
+The section GIFs are whole scenes of the Station film. Its Remotion project, in the
+uncommitted `video/` folder, makes them with `scripts/make-readme-gifs.py`.

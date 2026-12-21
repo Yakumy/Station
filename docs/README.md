@@ -31,7 +31,7 @@ python3 docs/find.py contracts/bars#controls   # print one section
 | Read | For | Tokens |
 | --- | --- | --- |
 | [Architecture](architecture.md) | How the code fits together: folders, owners, panel lifetime, bridge, files on disk, how to add a feature. | 2900 |
-| [Station branding palette](branding.md) | Colors, themes and media rules for videos, banners, screenshots and GIFs. Not for runtime UI. | 1400 |
+| [Station branding palette](branding.md) | Colors, themes and media rules for videos, banners, screenshots and GIFs. Not for runtime UI. | 1600 |
 | [Contracts](contracts.md) | What Station must and must never do: scope, principles, who owns which setting, security. Index of the per-feature contracts. | 2000 |
 | [Decisions](decisions.md) | Why design choices were made, where historical records are, open questions. | 3200 |
 | [Design system](design-system.md) | The UI rules: no private palette, actions and choices, corners, elevation, spacing, do-not list, acceptance. Index of the design pages. | 2900 |
