@@ -103,6 +103,11 @@ file or to `state.json`.
   `config.bars` is authoritative and the shell config write waits for close.
 - The panel follows the current bar edge and configured thickness. The host positions
   it using logical thickness, independent of transient layer-window dimensions.
+- A widget's panel from the left or right section opens at that end of the bar, and one
+  from the tray's drawer follows the side the tray sits on, as on Omarchy's bar
+  (`popoutAlignOf`). Center sections keep the card under its icon. Omarchy 4.6.1 and
+  older never ask, and center every card under its icon. Station's own panel keeps
+  Settings' panel position: its bar facade does not answer `popoutAlignOf`.
 - Drag empty bar space to move the bar. A widget drags itself, not the bar.
 - Double-click empty bar space to step that monitor's background: transparent, blur, solid.
 - The surface is only the strip, as Omarchy's is. Only the drawn bar takes input, and only

@@ -516,7 +516,28 @@ ShellRoot {
         [function() { root.same(root.ids("tray"), ["test.inner", "test.reel"], "dropped in") }, 10]
       ], drag("test.inner", "tray", "omarchy.menu", "left", 0.8), [
         [function() { root.same(root.ids("tray"), ["test.reel"], "dragged out"); root.same(root.ids("left"), ["omarchy.menu", "test.inner"], "left") }, 10]
-      ]))
+      ])),
+
+      // A panel from the left or right section opens at that end of the bar, and one
+      // from the tray's drawer follows the side the tray sits on.
+      scenario("a panel aligns to its section's end of the bar", [
+        configure(function(bar) { root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "test.reel" }], center: [{ id: "omarchy.clock" }, { id: "test.b" }], right: [{ id: "test.a" }, { id: "test.tray" }], tray: [{ id: "test.inner" }] }) }),
+        [function() {
+          if (typeof root.bar.popoutAlignOf !== "function") return root.check(false, "the bar answers popoutAlignOf")
+          var align = function(name) { return root.bar.popoutAlignOf(root.instanceOf(name)) }
+          root.same(["test.reel", "test.a", "test.inner", "omarchy.clock", "test.b"].map(align), ["start", "end", "end", "", ""], "left, right, right-hand tray, center")
+          root.same(root.bar.popoutAlignOf(null), "", "no owner")
+          // The shell's panel asks through the plugin api, where the api has the hook.
+          var api = root.instanceOf("test.reel").bar
+          if (api && "_popoutAlignOf" in api)
+            root.same(api.popoutAlignOf(root.instanceOf("test.a")), "end", "through the plugin api")
+        }, 10],
+        configure(function(bar) { root.layout(bar, { left: [{ id: "omarchy.menu" }, { id: "test.tray" }], center: [{ id: "omarchy.clock" }], right: [{ id: "test.a" }], tray: [{ id: "test.inner" }] }) }),
+        [function() {
+          if (typeof root.bar.popoutAlignOf !== "function") return
+          root.same(root.bar.popoutAlignOf(root.instanceOf("test.inner")), "start", "a left-hand tray's drawer")
+        }, 10]
+      ])
     )
 
     // The same drags on each edge, Pill and default, zoomed and not.
