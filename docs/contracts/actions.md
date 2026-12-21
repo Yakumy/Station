@@ -75,6 +75,13 @@ startup, because the running configuration predates the file. Removal cleanup de
 the file and reloads, which hands numbering back to Omarchy. A shell restart does
 neither.
 
+The toggle directory is shared with Omarchy and other plugins. Station writes the file
+only when it is missing or its first line is Station's marker, `-- Managed by the
+Station plugin; removed with it.`, and removal deletes it only then, never through a
+link. Another program's file at that path stays as it is: Station logs a warning and
+`status` reports `workspaceFileForeign`. The evaluated line still runs, so numbering
+holds until the next reload.
+
 Repetitive is Omarchy's own numbering, so a committed Repetitive map with `blocks`
 releases the authority: the file and the evaluated line put back the reconcile that
 arming kept aside in `o.workspaces.station_reconcile`. Omarchy then renumbers, moves

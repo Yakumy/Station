@@ -58,7 +58,7 @@ Column {
   }
 
   function report(result) {
-    notice = result === "ok" || result === undefined ? ""
+    notice = result === "ok" || result === undefined || result === "foreign" ? ""
       : result === "busy" ? "Station is busy; try again in a moment."
       : result === "hdr" ? "Color Match is off while this monitor uses HDR."
       : "Could not apply that value."

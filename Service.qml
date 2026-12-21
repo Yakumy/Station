@@ -886,7 +886,7 @@ Item {
       systemAuthorityVersion: root.persisted.systemAuthorityVersion || 0,
       station: root.currentStation, lanes: root.lanes, unmanaged: root.unmanaged,
       globalBarPosition: barSettings.globalBarPosition, lastGlobalBarPosition: barSettings.lastGlobalBarPosition,
-      bars: root.config.bars, colorMatch: root.colorMatch,
+      bars: root.config.bars, colorMatch: root.colorMatch, workspaceFileForeign: workspaceAuthority.foreign,
       themeFollow: { name: wallpaper.themeName, path: wallpaper.themePath, revision: wallpaper.themeRevision,
         watching: wallpaper.themeWatching },
       workspaceMap: root.workspaceMap, migrationPending: root.workspaceData.pending !== null,

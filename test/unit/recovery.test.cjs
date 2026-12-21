@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync, rmSync, existsSync } = require('node:fs');
+const { mkdtempSync, mkdirSync, writeFileSync, readFileSync, chmodSync, rmSync, existsSync, symlinkSync, lstatSync } = require('node:fs');
 const { tmpdir } = require('node:os');
 const { join } = require('node:path');
 const { spawnSync, spawn } = require('node:child_process');
@@ -18,8 +18,8 @@ test('cleanup waits for shell, distinguishes restart, restores lease, clears it,
 
 test('removal hands workspace numbering back to Omarchy before the final reload', () => {
   assert.match(R.cleanup, /workspace_authority=\$\{9:-\}/);
-  assert.ok(R.cleanup.indexOf('rm -f -- "$workspace_authority"') < R.cleanup.lastIndexOf('hyprctl reload'));
-  assert.ok(R.cleanup.indexOf('.enabled == true') < R.cleanup.indexOf('rm -f -- "$workspace_authority"'),
+  assert.ok(R.cleanup.indexOf('remove_owned "$workspace_authority"') < R.cleanup.lastIndexOf('hyprctl reload'));
+  assert.ok(R.cleanup.indexOf('.enabled == true') < R.cleanup.indexOf('remove_owned "$workspace_authority"'),
     'a shell restart exits before it can remove the file');
   assert.equal(R.cleanupCommand('/s', '/m', null, null, '/t/station-workspaces.lua').at(-1), '/t/station-workspaces.lua');
 });
@@ -144,7 +144,7 @@ test('removal cleanup survives a busy shell: it retries listPlugins and finishes
     const toggle = join(root, 'station-workspaces.lua');
     const log = join(root, 'log');
     writeFileSync(monitors, '-- personal\n');
-    writeFileSync(toggle, '-- toggle\n');
+    writeFileSync(toggle, '-- Managed by the Station plugin; removed with it.\nif o then end\n');
     writeFileSync(join(state, 'state.json'), JSON.stringify({ stockLease: { wasEnabled: true }, appliedBinds: ['x'] }));
     const counter = join(root, 'count');
     const commands = {
@@ -167,6 +167,55 @@ test('removal cleanup survives a busy shell: it retries listPlugins and finishes
     assert.match(calls, /hyprctl reload/);
     assert.equal(existsSync(toggle), false);
     assert.equal(JSON.parse(readFileSync(join(state, 'state.json'), 'utf8')).stockLease, null);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('removal deletes only toggle files that begin with Station\'s marker', () => {
+  const Hypr = require('../../lib/platform/Hypr.js');
+  const C = require('../../lib/color/ColorMatch.js');
+  // The script's literal markers are the ones Station writes.
+  assert.ok(R.cleanup.includes(`'${Hypr.WORKSPACE_AUTHORITY_HEADER}'`));
+  assert.ok(R.cleanup.includes(`'${C.HEADER}'`));
+  const root = mkdtempSync(join(tmpdir(), 'station-cleanup-owned-'));
+  try {
+    const state = join(root, 'state');
+    const bin = join(root, 'bin');
+    mkdirSync(state); mkdirSync(bin);
+    const monitors = join(root, 'monitors.lua');
+    writeFileSync(monitors, '-- personal\n');
+    writeFileSync(join(state, 'state.json'), '{}');
+    for (const [name, body] of Object.entries({
+      'omarchy-shell': '#!/bin/sh\n[ "$2" = ping ] && exit 0\nprintf "[]\\n"\n',
+      omarchy: '#!/bin/sh\nexit 0\n', hyprctl: '#!/bin/sh\nexit 0\n', sleep: '#!/bin/sh\nexit 0\n',
+    })) { const path = join(bin, name); writeFileSync(path, body); chmodSync(path, 0o755); }
+    const run = (workspaces, color) => spawnSync('sh', ['-c', R.cleanup, 'sh', state, monitors,
+      'left', '1', '0', 'right', '5', '0', workspaces, color],
+      { encoding: 'utf8', env: { ...process.env, PATH: `${bin}:${process.env.PATH}` } });
+    const workspaces = join(root, 'station-workspaces.lua');
+    const color = join(root, 'station-color.lua');
+    writeFileSync(workspaces, Hypr.WORKSPACE_AUTHORITY_HEADER + '\nif o then end\n');
+    writeFileSync(color, C.source('/p', [{ name: 'A', file: 'A-00000001.icc' }]));
+    let result = run(workspaces, color);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(existsSync(workspaces), false);
+    assert.equal(existsSync(color), false);
+    // Another program's files, and a link, are left as they are.
+    const other = '-- another program\nlocal keep = true\n';
+    writeFileSync(workspaces, other);
+    writeFileSync(color, '\n' + C.HEADER + '\n');
+    result = run(workspaces, color);
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(readFileSync(workspaces, 'utf8'), other);
+    assert.equal(readFileSync(color, 'utf8'), '\n' + C.HEADER + '\n');
+    const target = join(root, 'target.lua');
+    writeFileSync(target, Hypr.WORKSPACE_AUTHORITY_HEADER + '\n');
+    rmSync(workspaces); symlinkSync(target, workspaces);
+    result = run(workspaces, '');
+    assert.equal(result.status, 0, result.stderr);
+    assert.equal(lstatSync(workspaces).isSymbolicLink(), true);
+    assert.equal(existsSync(target), true);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

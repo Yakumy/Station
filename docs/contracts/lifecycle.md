@@ -48,7 +48,8 @@ detached fixed script with validated positional arguments:
 4. Neutralize the current marked block by changing `disabled = true` to `false` and
    clearing `mirror`, with a backup and an atomic replace. Geometry stays. Single and
    Mirror do not outlive the plugin.
-5. Delete Station's `station-workspaces.lua` and `station-color.lua` toggle files.
+5. Delete Station's `station-workspaces.lua` and `station-color.lua` toggle files, each
+   only if it is a regular file whose first line is Station's marker.
 6. Run `hyprctl reload`, which clears runtime binds and rules and returns every output
    to its own colors. `SUPER + n` must work immediately.
 

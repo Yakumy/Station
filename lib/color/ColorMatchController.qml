@@ -24,6 +24,15 @@ Item {
   property string error: ""
   property string fileSource: ""
   property bool fileLoaded: false
+  property bool fileExists: false
+  // Omarchy's toggle directory is shared: a file there without Station's header is
+  // someone else's, and Station neither replaces nor deletes it.
+  readonly property bool foreign: fileExists && !ColorMatch.managed(fileSource)
+  readonly property string foreignError: "Another program owns station-color.lua; Station leaves it alone."
+  onForeignChanged: {
+    if (foreign) console.warn("Station: " + togglePath + " is not Station's file; left as it is")
+    else if (error === foreignError) { error = ""; Qt.callLater(reconcile) }
+  }
 
   // Connected outputs with the identity their settings are stored under.
   readonly property var displays: {
@@ -66,6 +75,7 @@ Item {
 
   function update(display, values) {
     if (!started || !fileLoaded || operationState !== "idle") return "busy"
+    if (foreign) { error = foreignError; return "foreign" }
     var next = Object.assign({}, settings || {})
     if (values && !ColorMatch.isNeutral(values)) next[display.identity] = values
     else delete next[display.identity]
@@ -99,6 +109,7 @@ Item {
   onDisplaysChanged: retryReconcile()
 
   function write(values, done) {
+    if (foreign) { error = foreignError; if (done) done(false); return false }
     var before = ColorMatch.rows(fileSource)
     var after
     try { after = ColorMatch.desired(values, displays, before) }
@@ -121,6 +132,7 @@ Item {
       else toggleFile.reload()
       root.busy = false
       root.error = code === 0 ? "" : code === 4 ? "The color file changed while saving; try again."
+        : code === 5 ? root.foreignError
         : "Could not apply the color profile: " + String(output || "").trim()
       if (done) done(code === 0)
     }, parts.input)
@@ -132,8 +144,12 @@ Item {
     path: root.togglePath
     watchChanges: true
     printErrors: false
-    onLoaded: { root.fileSource = text(); root.fileLoaded = true }
-    onLoadFailed: { root.fileSource = ""; root.fileLoaded = true }
+    onLoaded: { root.fileSource = text(); root.fileExists = true; root.fileLoaded = true }
+    onLoadFailed: function(error) {
+      root.fileSource = ""
+      root.fileExists = error !== FileViewError.FileNotFound
+      root.fileLoaded = true
+    }
     onFileChanged: reload()
   }
 }

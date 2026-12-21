@@ -173,7 +173,8 @@ reloads the host config and can recreate the bar under an open panel.
 | `~/.local/state/omarchy/station/wallpapers/` | `WallpaperController` | Private image copies |
 | `~/.config/hypr/monitors.lua` | `DisplayController` | Marked block at the beginning. Station never changes other lines. |
 | `~/.config/hypr/looknfeel.lua` | `WindowSettingsController` | Marked section at the beginning. Station never changes other lines. |
-| `~/.local/state/omarchy/toggles/hypr/station-color.lua` | `ColorMatchController` | Whole file, Station's own. Absent when no monitor is adjusted. |
+| `~/.local/state/omarchy/toggles/hypr/station-workspaces.lua` | `WorkspaceAuthority` | Whole file, Station's own when its first line is Station's marker. Any other file there is left alone. |
+| `~/.local/state/omarchy/toggles/hypr/station-color.lua` | `ColorMatchController` | Whole file, Station's own when its first line is Station's header. Any other file there is left alone. Absent when no monitor is adjusted. |
 | `~/.local/state/omarchy/station/color/*.icc` | `ColorMatchController` | One profile per adjusted connector, named by its content hash |
 
 ## How to add a feature

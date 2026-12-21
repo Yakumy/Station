@@ -155,8 +155,8 @@ test('saved settings load as an object of objects and removal deletes the toggle
   assert.deepEqual(Store.loadConfig({ colorMatch: [1] }).colorMatch, {});
   const argv = Recovery.cleanupCommand('/s', '/m', null, null, '/w.lua', '/c.lua');
   assert.deepEqual(argv.slice(-2), ['/w.lua', '/c.lua']);
-  assert.match(Recovery.cleanup, /rm -f -- "\$color_toggle"/);
-  assert.ok(Recovery.cleanup.indexOf('color_toggle') < Recovery.cleanup.indexOf('hyprctl reload'));
+  assert.match(Recovery.cleanup, /remove_owned "\$color_toggle"/);
+  assert.ok(Recovery.cleanup.indexOf('remove_owned "$color_toggle"') < Recovery.cleanup.lastIndexOf('hyprctl reload'));
 });
 
 function fixture() {
@@ -221,9 +221,30 @@ test('a rejected profile restores the file and reloads; a changed file is never 
   assert.equal(existsSync(f.file), false);
   assert.ok(readFileSync(f.log, 'utf8').includes('reload'));
   mkdirSync(join(f.file, '..'), { recursive: true });
-  writeFileSync(f.file, 'external\n');
+  // Station's own file that changed since Station read it.
+  const changed = C.source(f.profiles, [C.profile('B', { tint: 10 })]);
+  writeFileSync(f.file, changed);
   assert.equal(f.run('', text, 'eval', '', [p.file, p.base64]).status, 4);
-  assert.equal(readFileSync(f.file, 'utf8'), 'external\n');
+  assert.equal(readFileSync(f.file, 'utf8'), changed);
   assert.equal(f.run('', text, 'eval', '', ['../evil.icc', 'AA==']).status, 2);
   assert.equal(f.run('', text, 'bogus', '').status, 2);
+});
+
+test('a color file that is not Station\'s is neither replaced nor deleted', () => {
+  assert.equal(C.managed(C.source('/p', [{ name: 'A', file: 'A-00000001.icc' }])), true);
+  assert.equal(C.managed(''), false);
+  assert.equal(C.managed('-- another program\n'), false);
+  assert.equal(C.managed('\n' + C.HEADER + '\n'), false);
+  assert.ok(T.colorMatch.includes(`'${C.HEADER}'`), 'the script checks the header Station writes');
+  const f = fixture();
+  const p = C.profile('A', { temperature: 5000 });
+  const text = C.source(f.profiles, [p]);
+  mkdirSync(join(f.file, '..'), { recursive: true });
+  const other = '-- another program\nlocal keep = true\n';
+  writeFileSync(f.file, other);
+  // Even when Station read exactly that text: replacing it and deleting it are both refused.
+  assert.equal(f.run(other, text, 'eval', C.rule('A', f.profiles, p.file), [p.file, p.base64]).status, 5);
+  assert.equal(f.run(other, '', 'reload', '').status, 5);
+  assert.equal(readFileSync(f.file, 'utf8'), other);
+  assert.equal(existsSync(f.log) ? readFileSync(f.log, 'utf8').includes('reload') : false, false);
 });

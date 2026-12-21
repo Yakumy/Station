@@ -91,6 +91,19 @@ ShellRoot {
     publishSettings: function(value) { published = value; owner.settings = value }
     saveSettings: function() { saves++ }
   }
+  // Another program's file at the same path: Station neither replaces nor deletes it.
+  property var foreignQueued: []
+  ColorUi.ColorMatchController {
+    id: foreignOwner
+    togglePath: "FOREIGN"
+    profileDir: "/tmp/station-color-profiles"
+    started: true
+    monitors: [{ name: "HDMI-A-2", description: "Test Panel", serial: "1", colorManagementPreset: "srgb" }]
+    settings: ({ "Test Panel": { temperature: 5000, tint: 0, brightness: 100, gamma: 100, saturation: 100 } })
+    enqueue: function(argv, done) { foreignQueued = foreignQueued.concat([argv]); done(0, "") }
+    publishSettings: function(value) { foreignOwner.settings = value }
+    saveSettings: function() {}
+  }
 
   function findObject(node, name) {
     if (!node) return null
@@ -210,13 +223,20 @@ ShellRoot {
         var late = queued[queued.length - 1]
         if (queued.length !== queuedBefore + 1 || owner.reconcileDue || late[8] !== "eval"
             || late[9].indexOf('hl.monitor({ output = "HDMI-A-2", icc = ') !== 0) { fail("reconcile once idle " + (queued.length - queuedBefore)); return }
+        if (!foreignOwner.fileLoaded || !foreignOwner.foreign || foreignQueued.length !== 0
+            || foreignOwner.error !== foreignOwner.foreignError
+            || foreignOwner.setValue("HDMI-A-2", "tint", 20) !== "foreign" || foreignQueued.length !== 0) {
+          fail("foreign file " + foreignOwner.foreign + " " + foreignQueued.length + " " + foreignOwner.error); return }
         console.log("COLOR_MATCH_OK")
         Qt.quit(); stop()
       }
     }
   }
 }
-'''.replace("OUTPUT", str(output)).replace("TOGGLE", str(root / "toggles" / "station-color.lua"))
+'''.replace("OUTPUT", str(output)).replace("TOGGLE", str(root / "toggles" / "station-color.lua")).replace(
+        "FOREIGN", str(root / "foreign" / "station-color.lua"))
+    (root / "foreign").mkdir()
+    (root / "foreign" / "station-color.lua").write_text("-- another program\n")
     (root / "shell.qml").write_text(qml)
     try:
         result = subprocess.run(["quickshell", "--no-color", "-p", str(root)],

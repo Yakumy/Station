@@ -30,6 +30,9 @@ display profile, and Hyprland applies it through its own color pipeline (it buil
   `monitors.lua`. It calls `hl.monitor({ output, icc })` with only those two fields,
   which keeps the monitor's mode and position. Each call checks that the profile file
   exists and runs under `pcall`, so a missing profile never becomes a config error.
+- The file's first line is Station's header. A file at that path without it belongs to
+  another program: Station neither replaces nor deletes it, the apply script refuses
+  it with exit code 5, and the tab says so.
 - Profiles are named `<connector>-<hash>.icc` from their bytes, so Hyprland never
   reuses a stale file. Unused profiles are deleted after a successful apply.
 

@@ -52,6 +52,7 @@ QML harnesses cover that part.
 | `workspaces-tab` | Workspaces tab badges and roles in all three modes, − and + limits, Non-repetitive drop targets and moves, Cancel and Apply, and the disabled selector on one monitor, rendered |
 | `wallpaper-layout` | Crop gestures |
 | `wallpaper-tab` | Mode and Follow dropdown bindings, filename hints, per-monitor selection and native-menu requests, rendered with a fake owner |
+| `toggle-files` | The workspace toggle file with real `FileView` objects: a missing file written, Station's older file updated, another program's file kept |
 | `window-settings`, `window-sliders`, `windows-tab` | Window owner, slider pointer events, preview exchange |
 
 A harness window is a real window on the live desktop, and Omarchy tiles it beside the other
