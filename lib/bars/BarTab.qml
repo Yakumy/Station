@@ -89,7 +89,8 @@ Column {
           anchors.verticalCenter: parent.verticalCenter
           objectName: "barLayoutPrompt"
           text: root.askBar ? "WHICH BAR WERE YOU USING?"
-            : root.hosted ? "SIDE APPLIES TO EVERY MONITOR" : "SELECT A SIDE"
+            // A hosted bar reads its side from shell.json, written when the panel closes.
+            : root.hosted ? "SIDE APPLIES WHEN THE PANEL CLOSES" : "SELECT A SIDE"
           color: root.tokens.textDim
           font.family: Style.font.family
           font.pixelSize: Style.font.caption

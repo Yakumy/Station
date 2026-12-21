@@ -134,7 +134,18 @@ ShellRoot {
           var dimmed = slider && !slider.enabled && slider.opacity < 1 && toggle && toggle.interactive
             && findObject(tab, "barStyleDropdown").enabled === false
           var arrow = findObject(tab, "barPositionArrowArea-HDMI-A-2-bottom")
-          if (answered && dimmed && arrow && prompt.text === "SIDE APPLIES TO EVERY MONITOR"
+          // The prompt stays clear of LAYOUT on its row, in the landscape and the portrait panel.
+          function promptClear() {
+            var header = prompt.parent.children[0]
+            return prompt.x >= header.x + header.width + Style.space(8)
+          }
+          var clearWide = promptClear()
+          var wideWidth = tab.width
+          tab.narrow = true; tab.width = Style.space(380)
+          var clearNarrow = promptClear()
+          tab.narrow = false; tab.width = wideWidth
+          if (!clearWide || !clearNarrow) console.log("BAR_HOSTED_CONTROLS_BAD:prompt overlaps LAYOUT:" + clearWide + ":" + clearNarrow)
+          else if (answered && dimmed && arrow && prompt.text === "SIDE APPLIES WHEN THE PANEL CLOSES"
               && barSides() === "right,right" && heading.text === "Only works for Station bar")
             console.log("BAR_HOSTED_CONTROLS_OK")
           else console.log("BAR_HOSTED_CONTROLS_BAD:" + answered + ":" + dimmed + ":" + prompt.text + ":" + barSides() + ":" + heading.text)

@@ -74,8 +74,8 @@ without a pick leaves the flag set and Station's bars on.
 - While another bar is shown, the appearance controls (content size, height, width,
   background and style) stay dimmed and off, not hidden, because they belong to Station's
   bars. Their heading reads **Only works for Station bar** instead of the selected
-  monitor. The layout arrows stay active and the header reads **SIDE APPLIES TO EVERY
-  MONITOR**. The layout switch is still clickable so it can report, in urgent red at the
+  monitor. The layout arrows stay active and the header reads **SIDE APPLIES WHEN THE
+  PANEL CLOSES**, because the side is written to `shell.json` then. The layout switch is still clickable so it can report, in urgent red at the
   bottom left of the frame where the display layout reports its errors, **This option is
   not available in Omarchy bar.** (or "another bar" for a third-party bar). A refused
   Station switch reports at the same place.
