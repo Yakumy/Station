@@ -73,6 +73,7 @@ ShellRoot {
 
   // The owner, on a temporary file, with a recording queue.
   property var queued: []
+  property int queuedBefore: 0
   property int answer: 0
   property var published: null
   property int saves: 0
@@ -191,6 +192,21 @@ ShellRoot {
         answer = 0
         if (owner.setValue("HDMI-A-2", "temperature", 6500) !== "ok") { fail("neutral slider edit"); return }
         if (Object.keys(owner.settings).length !== 0 || saves !== 2) { fail("neutral removes adjustment"); return }
+        // Startup, reload and hotplug reconcile after the same step has begun a workspace
+        // migration. A missing file is written once Station is idle again, not never.
+        owner.operationState = "migrating"
+        owner.settings = ({ "Test Panel": { temperature: 5000, tint: 0, brightness: 100, gamma: 100, saturation: 100 } })
+        queuedBefore = queued.length
+        owner.reconcile()
+        if (queued.length !== queuedBefore) { fail("reconcile while migrating"); return }
+        owner.operationState = "idle"
+        phase = 15
+        return
+      }
+      if (phase === 15) {
+        var late = queued[queued.length - 1]
+        if (queued.length !== queuedBefore + 1 || owner.reconcileDue || late[8] !== "eval"
+            || late[9].indexOf('hl.monitor({ output = "HDMI-A-2", icc = ') !== 0) { fail("reconcile once idle " + (queued.length - queuedBefore)); return }
         console.log("COLOR_MATCH_OK")
         Qt.quit(); stop()
       }

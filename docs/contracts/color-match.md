@@ -48,7 +48,9 @@ A slider applies on release through the fixed `Transactions.colorMatch` script:
 The tab shows the dragged value live and applies on release. Controls stay disabled
 while an apply runs, and an edit is refused as busy unless Station is idle, because a
 profile reload would cancel a display preview or migration. Startup, reload and hotplug reconcile the file with the saved
-settings, and a matching file costs nothing. A disconnected connector keeps its row,
+settings, and a matching file costs nothing. The same step begins a workspace migration first, so the
+reconcile waits until Station is idle again rather than being dropped: a file removed while Station
+was off is written at its next start. A disconnected connector keeps its row,
 so unplugging never forces a reload. Removal deletes the file before its reload.
 
 The control frame contains only the five equal-height adjustment rows. HDR,

@@ -80,11 +80,23 @@ Item {
   }
 
   // Startup, reload and hotplug: bring the file to the saved settings. A file that
-  // already matches costs nothing, so a reload never loops.
+  // already matches costs nothing, so a reload never loops. The service calls this after
+  // the same step has begun a workspace migration, so it usually finds Station busy:
+  // it is then due, and runs once Station is idle again.
+  property bool reconcileDue: false
   function reconcile() {
-    if (!started || !fileLoaded || busy || operationState !== "idle" || !displays.length) return
+    if (!started || !fileLoaded || busy || operationState !== "idle" || !displays.length) {
+      reconcileDue = true
+      return
+    }
+    reconcileDue = false
     write(settings, null)
   }
+  function retryReconcile() { if (reconcileDue) Qt.callLater(reconcile) }
+  onStartedChanged: retryReconcile()
+  onOperationStateChanged: if (operationState === "idle") retryReconcile()
+  onBusyChanged: if (!busy) retryReconcile()
+  onDisplaysChanged: retryReconcile()
 
   function write(values, done) {
     var before = ColorMatch.rows(fileSource)
