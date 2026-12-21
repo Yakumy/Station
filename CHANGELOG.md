@@ -1,3 +1,13 @@
+# 4.6.1 — Leave other programs' files alone
+
+Saved settings stay as they are.
+
+- Change or delete Station's two files in Omarchy's shared toggle folder,
+  `station-workspaces.lua` and `station-color.lua`, only when they begin with Station's
+  own first line, as every file Station has written does. Another program's file at
+  either path is left as it is, and the Color Match tab says so. Found in the
+  marketplace review.
+
 # 4.6.0 — Keep your own bar
 
 Saved settings stay as they are.
