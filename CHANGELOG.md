@@ -1,3 +1,21 @@
+# 4.6.0 — Keep your own bar
+
+Saved settings stay as they are.
+
+From this version on, Station follows Omarchy's stable releases only. Issues and pull
+requests based on Omarchy's dev or edge channels are no longer accepted: please reproduce
+on the latest stable Omarchy before you report.
+
+- Keep your own bar: choose it in the Bar tab's **Bar:** menu, and Station runs it with
+  Station's widget added. From @zackkitzmiller's #36.
+- Show a bar plugin installed while Station runs in the **Bar:** menu the next time you
+  open Station, with no shell restart.
+- While another bar is shown, say in the Bar tab that its size and style controls only
+  work for Station's bar, and that the bar's side changes when the panel closes.
+- Turn Omarchy's bar, or another bar shown inside Station, between a horizontal and a
+  vertical edge about 0.8 s faster.
+- Bring Color Match profiles back when Station starts again after being turned off.
+
 # 4.5.4 — Omarchy's latest bar, and three fixes
 
 Saved settings stay as they are.
