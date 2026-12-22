@@ -1,3 +1,18 @@
+# 4.7.0 — Change any shortcut
+
+Saved settings stay as they are.
+
+- Change any Station shortcut in the Keybindings tab with its new **Change** button, with
+  or without a conflict. A row of numbers or arrows changes its modifiers together, and
+  **Use default** brings the original back. Each row shows the shortcut in use.
+- Stop showing all 36 of Omarchy's default shortcuts as conflicts when Omarchy runs in a
+  language other than English. Reported by @Beginner2026-de in #34.
+- Stop treating a line in `bindings.lua` that only unbinds a key as a personal shortcut on
+  that key. Reported by @Beginner2026-de in #34.
+- Refuse a shortcut that another Station action already uses, instead of running both.
+- Replace Omarchy's or your own shortcut fully when a Station shortcut moves onto its key,
+  number keys included, instead of leaving both active.
+
 # 4.6.1 — Leave other programs' files alone
 
 Saved settings stay as they are.
