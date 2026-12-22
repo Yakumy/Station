@@ -103,7 +103,9 @@ Dated sections are investigations, oldest first. A later one can supersede an ea
   `hypr/monitors.lua` on every config load and on `monitor.added`. A choice saved there
   wins over Station's marked block. `omarchy-hyprland-monitor-persist OUTPUT SCALE
   [MODE] [POSITION] [TRANSFORM]` is the only writer. It accepts a mode without the `Hz`
-  suffix, never moves a monitor, and updates `GDK_SCALE`.
+  suffix, never moves a monitor, and updates `GDK_SCALE`. The identity is the monitor's
+  description. Two monitors with the same description get their own names, and Station
+  then falls back to its own block for their configured mode.
 - **[LIVE]** Omarchy's file held `scale 1` and a position for each monitor. After a
   Scale change, Station's block held `scale = 1.25` for eDP-1, the output ran at 1, and
   Station showed "Personal Hyprland rules override part of this layout". Keep now saves

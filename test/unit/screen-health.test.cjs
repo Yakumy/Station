@@ -62,7 +62,9 @@ test('service cycles the stale output and restores its exact validated rule', ()
     evalLua(rule, done) { calls.push({ rule, done }); },
     refresh(withClients, done) { assert.equal(withClients, true); done(); },
     reconcile() { c.reconciled = true; },
+    configuredMode(display) { asked = display; return display.mode; },
   };
+  let asked;
   c.root = c;
   adaptOwners(c);
   c.verifyScreenHealth = serviceFunction('verifyScreenHealth', c);
@@ -73,6 +75,7 @@ test('service cycles the stale output and restores its exact validated rule', ()
   assert.equal(c.screenRecoveryTarget, 'eDP-1');
   assert.match(calls[0].rule, /output = "eDP-1", disabled = true, mirror = ""/);
   assert.doesNotMatch(calls[0].rule, /mode =|position =|scale =|transform =/);
+  assert.deepEqual([asked.name, asked.mode], ['eDP-1', '1920x1080@60.00Hz'], 'the rule never pins a passing mode');
   calls[0].done(0, 'ok');
   assert.equal(enableTimer, 1);
 

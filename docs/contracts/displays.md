@@ -37,6 +37,14 @@ The block sits at the **beginning** of `monitors.lua`, so later personal rules w
   briefly enable a disabled output.
 - The service never enforces the mode afterward.
 - `mode` must be an exact element of that monitor's `availableModes`.
+- An edit rewrites the rule of every display, so a display that the user did not edit is
+  saved at its **configured** mode when it runs at a smaller one. Hyprland can drop a
+  monitor to 800x600 for a moment, and saving that made it permanent
+  ([#35](https://github.com/Yakumy/Station/issues/35)). `Model.configuredMode` takes
+  Omarchy's display panel choice, then Station's own block, then the native mode for an
+  internal panel. It keeps the running mode when one of those or a personal rule in
+  `monitors.lua` names that size, when it is not smaller, and for an external display with
+  no setting. The Displays tab still shows the mode that runs.
 - A rule that carries geometry also carries `bitdepth = 10` when Hyprland reports the
   output's `currentFormat` as a `…2101010` format. Station keeps that depth but never
   sets it. Without the field Hyprland drives the output at 8 bits, so rewriting the
@@ -175,4 +183,4 @@ again.
 After Keep or Revert settles, Station compares enabled non-mirrored Hyprland outputs
 with Quickshell's screen list. A missing screen means the host lost its surfaces. If
 another active output remains visible, Station cycles the missing output once and
-restores its validated rule. It never cycles the only visible output.
+restores its validated rule, at the configured mode. It never cycles the only visible output.

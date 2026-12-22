@@ -18,7 +18,8 @@ setter = service[start:end]
 for name in ('setDisplayValue', 'setResizedDisplayValue', 'setDisplayTransform', 'setDisplayEnabled', 'displayEnabled'):
     start = service.index('  function ' + name + '(')
     end = service.index('\n  function ', start + 1)
-    setter += service[start:end]
+    # A comment before the next function must not run into the next setter.
+    setter += '\n' + service[start:end]
 # The setter gates on the same editable flag the display owner declares, so the
 # probe has to declare it too or the real function throws.
 editable = next(line for line in service.splitlines() if 'property bool draftEditable' in line).strip()

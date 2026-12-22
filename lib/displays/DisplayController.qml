@@ -13,6 +13,7 @@ Item {
   property string stateDir: ""
   property string monitorsPath: ""
   property string internalDisablePath: ""
+  property string panelSettingsPath: ""
   property string parkedTogglePath: ""
   property string candidatePath: ""
   property string plainCandidatePath: ""
@@ -84,6 +85,7 @@ Item {
   property string internalDisableSource: ""
   property string parkedToggleSource: ""
   property string monitorsSource: ""
+  property string panelSettingsSource: ""
   property bool monitorsLoaded: false
   property string previewApplyLua: ""
   property bool previewApplyStaged: false
@@ -164,6 +166,25 @@ Item {
     return "ok"
   }
 
+  // `display` is a draft row, or a monitor with its live mode added.
+  function configuredMode(display) {
+    var personal = ""
+    // Broken markers stop an edit with their own message, not a screen recovery.
+    try { personal = MonitorsLua.replaceManagedBlock(monitorsSource || "", "") } catch (error) {}
+    return Model.configuredMode(display, { panel: Model.panelModes(panelSettingsSource)[display.description],
+      saved: (MonitorsLua.managedGeometry(monitorsSource)[display.name] || {}).mode,
+      personal: personal })
+  }
+
+  // An edit saves every display, so the ones it did not touch go back to their configured
+  // mode first. Resizing keeps them attached to their neighbors.
+  function settleModes(edited) {
+    displayDraft.forEach(function(display) {
+      var mode = display.name === edited ? display.mode : configuredMode(display)
+      if (mode !== display.mode) setResizedDisplayValue(display.name, "mode", mode)
+    })
+  }
+
   function setDisplayTransform(name, value) {
     if (!Number.isInteger(value) || value < 0 || value > 7) return "invalid"
     return setResizedDisplayValue(name, "transform", value)
@@ -233,6 +254,7 @@ Item {
     var before = displayDraft
     if (setResizedDisplayValue(name, key, value) !== "ok") return "invalid"
     try {
+      settleModes(key === "mode" ? name : "")
       var options = { mode: draftMode, singleTarget: draftSingleTarget, mirrorSource: draftMirrorSource,
         enabled: displayDraft.filter(function(d) { return d.enabled }).map(function(d) { return d.name }) }
       var generated = MonitorsLua.generate(displayDraft, options)
@@ -257,6 +279,7 @@ Item {
     if (!draftEditable) return "busy"
     if (migrationPending || migrationPhase) return "busy"
     try {
+      settleModes("")
       if (draftMode === "extend" && Model.layoutOverlaps(displayDraft.filter(function(d) { return d.enabled })).length)
         throw new Error("Displays overlap")
       var generated = MonitorsLua.generate(displayDraft, {
@@ -851,6 +874,16 @@ Item {
       if (root.started && root.operationState === "idle") root.syncDisplayDraft()
     }
     onLoadFailed: { root.monitorsSource = ""; root.monitorsLoaded = true; root.ready() }
+    onFileChanged: reload()
+  }
+
+  // Read only. Omarchy replaces the file when its display panel saves a choice.
+  FileView {
+    path: root.panelSettingsPath
+    watchChanges: true
+    printErrors: false
+    onLoaded: root.panelSettingsSource = text()
+    onLoadFailed: root.panelSettingsSource = ""
     onFileChanged: reload()
   }
 

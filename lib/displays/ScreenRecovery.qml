@@ -18,6 +18,8 @@ Item {
   property var refresh: null
   property var reconcile: null
   property var reportError: null
+  // The recovery rule stays until the next reload, so it must not pin a passing mode.
+  property var configuredMode: null
 
   property bool screenRecoveryActive: false
   property int screenRecoveryAttempts: 0
@@ -37,7 +39,8 @@ Item {
     if (!target) return
     try {
       var monitor = monitors.find(function(item) { return item.name === target })
-      var display = MonitorsLua.validateDisplay({ name: target, mode: Model.currentMode(monitor),
+      var mode = configuredMode(Object.assign({}, monitor, { mode: Model.currentMode(monitor) }))
+      var display = MonitorsLua.validateDisplay({ name: target, mode: mode,
         availableModes: monitor.availableModes, x: Math.round(Number(monitor.x) || 0),
         y: Math.round(Number(monitor.y) || 0), scale: Number(monitor.scale),
         transform: Number(monitor.transform), bitdepth: Model.bitDepth(monitor), enabled: true, lane: lanes[target] || 1 })

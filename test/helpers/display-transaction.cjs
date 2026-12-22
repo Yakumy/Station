@@ -42,7 +42,7 @@ function harness({ capture = false } = {}) {
     previewApplyPanelOrigin: '', previewApplyPanelTarget: '',
     pendingRevertReason: '', pendingRevertPanelTarget: '', pendingRevertPanelOrigin: '',
     pendingRevertFocusTarget: '', pendingRevertActivateLua: '',
-    stateDir: '/fake-state', parkedTogglePath: '/fake-state/parked', internalDisablePath: '/fake-toggle', monitorsSource: '', internalDisableSource: '', draftMirrorSource: '', previewObservedSignature: '',
+    stateDir: '/fake-state', parkedTogglePath: '/fake-state/parked', internalDisablePath: '/fake-toggle', monitorsSource: '', panelSettingsSource: '', internalDisableSource: '', draftMirrorSource: '', previewObservedSignature: '',
     configGeneration: 0, appliedGeneration: 0, lastTopologyMs: 0,
     previewCountdown: { running: false, restart() { this.running = true; }, stop() { this.running = false; } },
     focusRetry: { deadline: 0, target: '', done: null, stop() {}, restart() { jobs.push(() => c.attemptFocus(this.target, this.done)); } },

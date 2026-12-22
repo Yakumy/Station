@@ -69,6 +69,9 @@ Item {
   // Omarchy's record of each monitor's workspace block. Read only.
   readonly property string omarchyBlocksPath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
     + "/omarchy/monitor-workspaces"
+  // The mode, position and scale chosen in Omarchy's display panel. Read only.
+  readonly property string panelSettingsPath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
+    + "/omarchy/monitors/settings"
   property var omarchyBlocks: ({ byConnector: {}, taken: [] })
   // Repetitive is Omarchy's own numbering, so its reconcile runs.
   readonly property bool omarchyWorkspaces: Grid.blocked(workspaceMap)
@@ -202,6 +205,7 @@ Item {
     refresh: function(includeClients, done) { compositor.refresh(includeClients, done) }
     reconcile: function() { workspace.reconcile() }
     reportError: function(message) { root.layoutError = message }
+    configuredMode: function(display) { return displayController.configuredMode(display) }
   }
   Stations.WorkspaceAuthority {
     id: workspaceAuthority
@@ -318,6 +322,7 @@ Item {
     stateDir: root.stateDir
     monitorsPath: root.monitorsPath
     internalDisablePath: root.internalDisablePath
+    panelSettingsPath: root.panelSettingsPath
     parkedTogglePath: root.parkedTogglePath
     candidatePath: root.stateDir + "/monitors.lua.candidate"
     plainCandidatePath: root.stateDir + "/monitors-block.plain.lua.candidate"
