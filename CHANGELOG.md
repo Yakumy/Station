@@ -7,6 +7,8 @@ Saved settings stay as they are.
   Station now saves the resolution you chose, or a laptop panel's native one. A panel that
   is already stuck needs its resolution picked once more in the Displays tab. Reported by
   @nurfaizfoat in #35.
+- Number workspaces in Repetitive mode as Omarchy does again. Omarchy moved the file that
+  holds each monitor's numbers, and Station was still looking in the old place.
 
 # 4.7.0 — Change any shortcut
 
@@ -16,7 +18,8 @@ Saved settings stay as they are.
   or without a conflict. A row of numbers or arrows changes its modifiers together, and
   **Use default** brings the original back. Each row shows the shortcut in use.
 - Stop showing all 36 of Omarchy's default shortcuts as conflicts when Omarchy runs in a
-  language other than English. Reported by @Beginner2026-de in #34.
+  language other than English. Reported by @Beginner2026-de in #34, and found and fixed
+  independently by @acezhe in #41.
 - Stop treating a line in `bindings.lua` that only unbinds a key as a personal shortcut on
   that key. Reported by @Beginner2026-de in #34.
 - Refuse a shortcut that another Station action already uses, instead of running both.
