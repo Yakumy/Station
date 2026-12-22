@@ -18,6 +18,10 @@ test('hyprctl and literal Lua fallbacks can add conflicts', () => {
   const hypr = B.parseHypr(JSON.stringify([{ modmask: 68, key: 'LEFT', keycode: 0, description: 'group' },
     { modmask: 64, key: '', keycode: 10, description: 'code bind' }]));
   assert.deepEqual(hypr, [{ combo: 'SUPER+CTRL+LEFT', description: 'group', source: 'hyprctl' }]);
+  // A lone unbind frees the key for Station; only a bind takes it.
+  assert.deepEqual(B.parseLua('hl.unbind("SUPER + code:10")\no.unbind("SUPER + 2")'), []);
+  assert.deepEqual(B.parseLua('hl.unbind("SUPER + code:10")\no.bind("SUPER + code:10", "Mine", "cmd")'),
+    [{ combo: 'SUPER+CODE:10', description: 'Personal bindings.lua', source: 'lua' }]);
   assert.deepEqual(B.parseLua('-- o.bind("SUPER + Z")\no.bind("SUPER + X", "Mine", "cmd")'),
     [{ combo: 'SUPER+X', description: 'Personal bindings.lua', source: 'lua' }]);
 });

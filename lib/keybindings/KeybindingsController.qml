@@ -103,7 +103,7 @@ Item {
 
   Process {
     id: keybindings
-    command: ["omarchy", "menu", "keybindings", "--print"]
+    command: Binds.menuCommand()
     property string captured: ""
     stdout: StdioCollector { waitForEnd: true; onStreamFinished: keybindings.captured = text }
     onRunningChanged: if (running) captured = ""

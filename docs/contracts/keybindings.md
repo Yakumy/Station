@@ -30,10 +30,14 @@ Rules for applying binds:
 
 Conflict sources, in order:
 
-1. `omarchy menu keybindings --print`. This is the identity source, because
-   `hyprctl binds -j` cannot identify Lua `code:` keys.
+1. `omarchy menu keybindings --print`, asked for in English through `Binds.menuCommand()`.
+   This is the identity source, because `hyprctl binds -j` cannot identify Lua `code:`
+   keys. Omarchy translates its own names into the user's language, and Station recognizes
+   the defaults by their English names. In any other language every default would be a
+   conflict ([#34](https://github.com/Yakumy/Station/issues/34)).
 2. `hyprctl binds -j` as a cross-check for plain keys.
-3. A scan of `~/.config/hypr/bindings.lua`.
+3. A scan of `~/.config/hypr/bindings.lua` for `o.bind` and `hl.bind`. An `hl.unbind`
+   with no bind after it leaves the key free, so it is not a conflict.
 
 Station ignores entries whose description starts with `Station:`.
 
