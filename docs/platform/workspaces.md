@@ -47,6 +47,12 @@ Dated sections are investigations, oldest first. A later one can supersede an ea
 - **[SRC]** Numbered sends now opt into a narrow exception for the active,
   unpinned `special:scratchpad` window on a managed output. Directional actions
   and topology migrations keep their existing exclusions.
+- **[LIVE]** Hyprland 0.57.2 leaves `id` out of a special workspace in `hyprctl clients`
+  and `workspaces`, and #40 reports the same for `activewindow`: `{ "address":
+  "special:scratchpad", "type": "special", "name": "special:scratchpad" }`. `Number(undefined) < 0` is false, so the send was
+  `unmanaged` again ([#40](https://github.com/Yakumy/Station/issues/40)), and
+  `Number(undefined) < 1` is false too, so a resumed migration took windows out of the
+  scratchpad. `Model.normalizeClients` gives a workspace without an ID the ID -1.
 - **Verification:** `test/unit/window-actions.test.cjs` exercises retrieval on
   either display and on a single display, follow and silent sends, and rejection
   of pinned, unmanaged, named and other special windows. These isolated tests

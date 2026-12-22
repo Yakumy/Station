@@ -25,7 +25,7 @@ This page records how Hyprland, Omarchy and Quickshell actually behave, so nobod
 | [Theme tokens in qs.Commons and qs.Ui](platform/theme.md) | Which Color, Style and Border tokens exist, live theme switching, the Qt 6.12 Color singleton. | 700 |
 | [Wallpaper and themes](platform/wallpaper.md) | Background layers, choosers, Screen remap crash, image decoding limits, theme and background change signals, theme switching. | 2100 |
 | [Window settings](platform/windows.md) | Gaps, split, rounding and animation through hl.config, direct persistence, the Windows preview. | 2100 |
-| [Workspace behavior](platform/workspaces.md) | Workspace rules, moves, renumbering by Omarchy, reconnects, scratchpads, four outputs. | 2500 |
+| [Workspace behavior](platform/workspaces.md) | Workspace rules, moves, renumbering by Omarchy, reconnects, scratchpads, four outputs. | 2600 |
 <!-- /index -->
 
 ## How to use this document

@@ -17,7 +17,9 @@ const source = runtimeSource();
 function action(context, name) { return qmlFunction(source, name, context); }
 function harness({ monitors = vertical, monitor = 0, workspace = 1, workspaceName = String(workspace), native = () => {}, pinned = false } = {}) {
   const calls = [], requests = [];
-  let live = { address: '0xabc', pid: 7, initialClass: 'test', monitor, workspace: { id: workspace, name: workspaceName },
+  // Hyprland 0.57 gives a special workspace a type and no ID.
+  let live = { address: '0xabc', pid: 7, initialClass: 'test', monitor,
+    workspace: workspace === null ? { address: workspaceName, type: 'special', name: workspaceName } : { id: workspace, name: workspaceName },
     pinned, at: [10, 10], size: [800, 600], focusHistoryID: 0 };
   const context = {
     Model, Hypr, Grid, monitors, gen: 0, state: 'idle', currentStation: 1, persisted: {},
@@ -225,14 +227,15 @@ test('numbered send uses the same active window, follows on all displays, and si
 
 test('numbered sends retrieve scratchpad and Quake console windows on their current display with and without follow', () => {
   for (const workspaceName of ['special:scratchpad', 'special:qconsole'])
+  for (const workspace of [-98, null])
   for (const monitors of [vertical, vertical.slice(0, 1)]) {
     for (const monitor of monitors) {
       for (const follow of [true, false]) {
-        const h = harness({ monitors, monitor: monitor.id, workspace: -98, workspaceName });
+        const h = harness({ monitors, monitor: monitor.id, workspace, workspaceName });
         assert.equal(h.c.sendWindow('3', follow), 'started');
         assert.equal(h.live.workspace.id, 2 * monitors.length + monitor.id + 1);
         assert.equal(h.live.monitor, monitor.id);
-        assert.equal(h.c.lastWindowAction.beforeWorkspace, -98);
+        assert.equal(h.c.lastWindowAction.beforeWorkspace, workspace ?? -1);
         assert.equal(h.c.lastWindowAction.result, follow ? 'moved' : 'moved-silently');
         assert.equal(h.c.currentStation, follow ? 3 : 1);
         assert.equal(h.calls.length, follow ? 2 : 1);
@@ -246,12 +249,16 @@ test('numbered sends retrieve scratchpad and Quake console windows on their curr
 test('scratchpad and console retrieval preserves exclusions for pinned, unmanaged, named and other special windows', () => {
   const scratchpad = { workspace: -98, workspaceName: 'special:scratchpad' };
   const console = { workspace: -97, workspaceName: 'special:qconsole' };
+  const noId = { workspace: null, workspaceName: 'special:scratchpad' };
   for (const options of [
     { ...scratchpad, pinned: true },
     { ...scratchpad, monitor: 99 },
     { ...console, pinned: true },
     { ...console, monitor: 99 },
+    { ...noId, pinned: true },
+    { ...noId, monitor: 99 },
     { workspace: -99, workspaceName: 'special:other' },
+    { workspace: null, workspaceName: 'special:other' },
     { workspace: 1, workspaceName: 'special:scratchpad' },
     { workspace: 1, workspaceName: 'special:qconsole' },
     { workspace: 1, workspaceName: 'named' },
@@ -265,10 +272,22 @@ test('scratchpad and console retrieval preserves exclusions for pinned, unmanage
       assert.equal(h.c.state, 'idle');
     }
   }
-  for (const options of [scratchpad, console]) {
+  for (const options of [scratchpad, console, noId]) {
     const h = harness(options);
     h.c.shiftWindow('right');
     assert.equal(h.calls.length, 0);
     assert.equal(h.c.lastWindowAction.result, 'unmanaged');
+  }
+});
+
+test('a resumed migration leaves a window that went to the scratchpad there', () => {
+  const map = { outputs: ['A', 'B'] }, single = { outputs: ['A'] };
+  const window = { address: '0xabc', pid: 7, initialClass: 'test', monitor: 'B', workspace: { id: 2, name: '2' } };
+  const pending = Grid.plan(map, single, [window], 1);
+  assert.equal(pending.windows.length, 1);
+  for (const workspace of [{ id: -98, name: 'special:scratchpad' },
+    { address: 'special:scratchpad', type: 'special', name: 'special:scratchpad' }]) {
+    const clients = Model.normalizeClients([{ ...window, monitor: 0, workspace }], vertical);
+    assert.deepEqual(Grid.resume(pending, map, clients).windows, [], JSON.stringify(workspace));
   }
 });
