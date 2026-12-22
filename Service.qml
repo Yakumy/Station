@@ -804,7 +804,7 @@ Item {
   function revertPreview(reason) { return displayController.revertPreview(reason) }
   function switchStation(value) { return stations.showStation(value) }
   function showWorkspace(value, output) { return stations.showWorkspace(value, output) }
-  function setBinding(id, combo) { return keybindings.setBinding(id, combo) }
+  function setBindings(changes) { return keybindings.setBindings(changes) }
   function approveBinding(combo) { return keybindings.approveBinding(combo) }
   function setWindowSetting(key, value) { return windowSettings.setWindowSetting(key, value) }
   function setColorValue(name, key, value) { return colorMatchController.setValue(name, key, value) }

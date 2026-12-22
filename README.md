@@ -193,8 +193,8 @@ on that background. In Per monitor, a theme background goes on the selected moni
 | Previous / next station | `CTRL + SUPER + arrows` |
 | Move across monitors and stations | `SUPER + SHIFT + CTRL + arrows` |
 
-Change any shortcut in the **Keybindings** tab. Station checks for conflicts before
-it applies a change. Removing Station restores Omarchy's default shortcuts.
+Change any shortcut in the **Keybindings** tab with its **Change** button. Station checks
+for conflicts before it applies a change. Removing Station restores Omarchy's default shortcuts.
 
 ## Development
 

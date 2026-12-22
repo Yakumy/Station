@@ -132,14 +132,15 @@ test('tab presentation identities agree with all eight instantiated feature tabs
 });
 
 test('key capture is active only on the opened Keybindings tab without knowing its ordinal', () => {
-  const source = read('lib/keybindings/KeybindingsTab.qml');
+  const source = read('lib/keybindings/BindingEditor.qml');
   const expression = source.match(/available: ([^\n]+)/)[1];
-  assert.equal(expression.trim(), 'keybindingsTab.active');
+  assert.equal(expression.trim(), 'root.tab.active');
+  assert.match(read('lib/keybindings/KeybindingsTab.qml'), /BindingEditor \{[^}]*tab: keybindingsTab/);
   const active = panel.match(/Keys\.KeybindingsTab \{ active: ([^;]+);/)[1];
   for (const label of tabOrder()) for (const opened of [false, true]) {
     const visible = label === 'Keybindings';
     const enabled = runInNewContext(active, { root: { opened }, visible });
-    assert.equal(runInNewContext(expression, { keybindingsTab: { active: enabled } }), opened && visible, label);
+    assert.equal(runInNewContext(expression, { root: { tab: { active: enabled } } }), opened && visible, label);
   }
 });
 

@@ -39,7 +39,7 @@ Rectangle {
     (commons / 'Style.qml').write_text('''pragma Singleton
 import QtQuick
 QtObject {
-  property var spacing: ({controlGap: 8, md: 8, sm: 4, xxs: 2, popupRowHeight: 24, hairline: 1, controlPaddingX: 8})
+  property var spacing: ({controlGap: 8, controlHeight: 30, md: 8, sm: 4, xxs: 2, popupRowHeight: 24, hairline: 1, controlPaddingX: 8})
   property int normalBorderWidth: 1
   property int cornerRadius: 0
   property var font: ({family: "monospace", body: 12})

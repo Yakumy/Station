@@ -160,7 +160,7 @@ ShellRoot {
         if (!require(root.sliderClearance(content, []), "hovered slider endpoint clearance")) return
         var keys = content.children[6].item
         keys.beginBindingEdit(root.state.bindStatuses[0]); keys.editingKey = "K"; keys.applyBindingEdit()
-        if (!require(root.calls.some(function(row) { return row[0] === "setBinding" && row[1][1] === "SUPER + K" }), "key action")) return
+        if (!require(root.calls.some(function(row) { return row[0] === "setBindings" && row[1][0]["switch-1"] === "SUPER + K" }), "key action")) return
         station.close()
       } else if (step === 3 || step === 8) {
         if (!require(!station.opened && !root.state.panelWanted && root.state.rememberedTab === 0, "explicit dismissal")) return
@@ -256,11 +256,17 @@ ShellRoot {
         if (!require(labels.length === 8 && combos.length === 8, "binding rows")) return
         for (var i = 0; i < combos.length; i++) {
           var row = combos[i].parent
+          var change = find(row, "bindingChange", [])
+          if (!require(change && change.visible && Math.abs(change.x + change.width - (row.width - row.sideInset)) < 1,
+              "change button on the right " + i)) return
           var right = combos[i].x + combos[i].width
-          if (!require(Math.abs(right - (row.width - row.sideInset)) < 1
+          if (!require(right < change.x && change.x - right < Style.space(16)
               && combos[i].horizontalAlignment === Text.AlignRight, "combo right-aligned " + i)) return
-          if (!require(labels[i].x + labels[i].width <= combos[i].x + 0.5, "label clears combo " + i)) return
+          if (!require(labels[i].x + labels[i].width <= combos[i].x + 0.5 && !labels[i].truncated && !combos[i].truncated,
+              "label clears combo " + i)) return
         }
+        // The fixture's shortcut is on its default, so show the third button for the width check.
+        find(keys, "bindingDefault", []).visible = true
         for (var name of ["conflictChoices", "bindingEditActions"]) {
           var group = find(keys, name, [])
           if (!require(group && group.visible && root.centeredIn(group, group.parent)

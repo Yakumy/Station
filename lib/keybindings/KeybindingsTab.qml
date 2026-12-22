@@ -11,23 +11,29 @@ Column {
   required property var tokens
   required property var service
   property bool active: false
-  // Bar portrait: the combo is right-aligned on the label's row and every button
-  // row is centered. The conflict card's Pick another key opens the same
-  // editor as Resolve, so the narrow row shows the conflict in the combo color.
+  // Bar portrait: the combo and a pencil sit on the right of the label's row, and every
+  // button row is centered.
   property bool narrow: false
+  // One draft at a time: a whole row (its index), or one shortcut (its id).
+  property int editingGroup: -1
   property string editingBindingId: ""
   property var editingModifiers: ({ SUPER: false, CTRL: false, ALT: false, SHIFT: false })
   property string editingKey: ""
+  property string editingNotice: ""
+  readonly property var editingIds: editingGroup >= 0 ? bindingGroups[editingGroup].ids
+    : editingBindingId ? [editingBindingId] : []
+  readonly property bool editingCustom: rowsFor(editingIds).some(function(row) {
+    return Binds.identity(row.combo) !== Binds.identity(row.defaultCombo)
+  })
   readonly property var bindingGroups: [
-    { label: "Switch to station", combo: "SUPER + 1 … 0", ids: keybindingsTab.bindingIds("switch-", 10) },
-    { label: "Move window to station", combo: "SUPER + SHIFT + 1 … 0", ids: keybindingsTab.bindingIds("send-", 10) },
-    { label: "Move silently (no follow)", combo: "SUPER + SHIFT + ALT + 1 … 0", ids: keybindingsTab.bindingIds("silent-", 10) },
-    { label: "Station to the left", combo: "SUPER + CTRL + ←", ids: ["go-left"] },
-    { label: "Station to the right", combo: "SUPER + CTRL + →", ids: ["go-right"] },
-    { label: "Station above", combo: "SUPER + CTRL + ↑", ids: ["go-up"] },
-    { label: "Station below", combo: "SUPER + CTRL + ↓", ids: ["go-down"] },
-    { label: "Move across monitors and stations", combo: "SUPER + SHIFT + CTRL + ← → ↑ ↓",
-      narrowCombo: "SUPER + SHIFT + CTRL +\n← → ↑ ↓",
+    { label: "Switch to station", ids: keybindingsTab.bindingIds("switch-", 10) },
+    { label: "Move window to station", ids: keybindingsTab.bindingIds("send-", 10) },
+    { label: "Move silently (no follow)", narrowLabel: "Move silently", ids: keybindingsTab.bindingIds("silent-", 10) },
+    { label: "Station to the left", ids: ["go-left"] },
+    { label: "Station to the right", ids: ["go-right"] },
+    { label: "Station above", ids: ["go-up"] },
+    { label: "Station below", ids: ["go-down"] },
+    { label: "Move across monitors and stations", narrowLabel: "Move across monitors",
       ids: ["shift-left", "shift-right", "shift-up", "shift-down"] }
   ]
 
@@ -37,60 +43,82 @@ Column {
     return ids
   }
 
-  function bindingForId(id) {
-    if (!service) return null
-    for (var i = 0; i < service.bindStatuses.length; i++)
-      if (service.bindStatuses[i].id === id) return service.bindStatuses[i]
-    return null
+  // The current shortcut of each id, or its default until the first check has finished.
+  function rowsFor(ids) {
+    var statuses = service ? service.bindStatuses : []
+    return Binds.definitions().filter(function(row) { return ids.indexOf(row.id) !== -1 }).map(function(row) {
+      var status = statuses.find(function(item) { return item.id === row.id })
+      return { id: row.id, label: row.label, defaultCombo: row.combo, combo: status ? status.combo : row.combo }
+    })
   }
 
   function conflictsFor(ids) {
-    var conflicts = []
-    for (var i = 0; i < ids.length; i++) {
-      var binding = bindingForId(ids[i])
-      if (binding && binding.status === "conflict") conflicts.push(binding)
-    }
-    return conflicts
+    return (service ? service.bindStatuses : []).filter(function(row) {
+      return row.status === "conflict" && ids.indexOf(row.id) !== -1
+    })
   }
 
-  function groupStatus(ids) {
-    var priority = { conflict: 4, unverified: 3, replacement: 2, free: 1 }
-    var result = "free", score = 0
-    for (var i = 0; i < ids.length; i++) {
-      var binding = bindingForId(ids[i])
-      var status = binding ? binding.status : "unverified"
-      if ((priority[status] || 0) > score) { result = status; score = priority[status] || 0 }
-    }
-    return result
+  function setEditingModifiers(names) {
+    var next = { SUPER: false, CTRL: false, ALT: false, SHIFT: false }
+    names.forEach(function(name) { next[name] = true })
+    editingModifiers = next
+  }
+
+  function stopEditing() {
+    editingGroup = -1
+    editingBindingId = ""
+    editingNotice = ""
   }
 
   function beginBindingEdit(binding) {
-    var normalized = Binds.normalize(binding.combo).split("+")
-    editingModifiers = {
-      SUPER: normalized.indexOf("SUPER") !== -1,
-      CTRL: normalized.indexOf("CTRL") !== -1,
-      ALT: normalized.indexOf("ALT") !== -1,
-      SHIFT: normalized.indexOf("SHIFT") !== -1
-    }
-    editingKey = normalized[normalized.length - 1] || ""
+    stopEditing()
+    setEditingModifiers(Binds.modifiersOf(binding.combo))
+    editingKey = Binds.keyOf(binding.combo)
     editingBindingId = binding.id
+  }
+
+  function beginGroupEdit(index) {
+    var rows = rowsFor(bindingGroups[index].ids)
+    if (rows.length === 1) return beginBindingEdit(rows[0])
+    stopEditing()
+    setEditingModifiers(Binds.group(rows).modifiers)
+    editingKey = ""
+    editingGroup = index
   }
 
   function toggleEditingModifier(name) {
     var next = Object.assign({}, editingModifiers)
     next[name] = !next[name]
     editingModifiers = next
+    editingNotice = ""
+  }
+
+  function applyChanges(changes) {
+    if (!service) return
+    var result = service.setBindings(changes)
+    if (result === "ok") stopEditing()
+    else if (result === "duplicate") editingNotice = "Another Station shortcut already uses this key."
+    else if (result === "invalid") editingNotice = "Choose a key and at least one modifier."
   }
 
   function applyBindingEdit() {
-    if (!service || !editingBindingId || !editingKey.trim()) return
-    var parts = []
-    ;["SUPER", "CTRL", "ALT", "SHIFT"].forEach(function(mod) {
-      if (editingModifiers[mod]) parts.push(mod)
+    var modifiers = ["SUPER", "CTRL", "ALT", "SHIFT"].filter(function(name) { return editingModifiers[name] })
+    function combo(key) { return modifiers.concat([key]).join(" + ") }
+    var changes = {}
+    if (editingGroup >= 0) Binds.group(rowsFor(editingIds)).members.forEach(function(row) {
+      changes[row.id] = combo(Binds.keyOf(row.defaultCombo))
     })
-    parts.push(editingKey.trim())
-    if (service.setBinding(editingBindingId, parts.join(" + ")) === "ok") editingBindingId = ""
+    else if (editingBindingId) changes[editingBindingId] = combo(editingKey)
+    else return
+    applyChanges(changes)
   }
+
+  function restoreDefault() {
+    var changes = {}
+    editingIds.forEach(function(id) { changes[id] = "" })
+    applyChanges(changes)
+  }
+
   readonly property real inset: tokens.regionPadH
   spacing: 0
 
@@ -104,14 +132,19 @@ Column {
       required property int index
       width: keybindingsTab.width - keybindingsTab.inset * 2
       x: keybindingsTab.inset
-      property string groupState: keybindingsTab.groupStatus(modelData.ids)
+      readonly property var conflicts: keybindingsTab.conflictsFor(modelData.ids)
+      readonly property var shortcuts: Binds.group(keybindingsTab.rowsFor(modelData.ids))
+      readonly property bool single: modelData.ids.length === 1
+      // A single shortcut in conflict is edited in its conflict card.
+      readonly property bool editing: keybindingsTab.editingGroup === index
+        || (single && !conflicts.length && keybindingsTab.editingBindingId === modelData.ids[0])
       readonly property bool hasSeparator: index < keybindingsTab.bindingGroups.length - 1
 
       Item {
         id: bindingRow
         width: parent.width
         height: Style.space(44)
-        readonly property bool conflicted: bindingGroup.groupState === "conflict"
+        readonly property bool conflicted: bindingGroup.conflicts.length > 0
         readonly property real sideInset: keybindingsTab.tokens.space3
         Text {
           objectName: "bindingLabel"
@@ -121,7 +154,7 @@ Column {
           width: keybindingsTab.narrow
             ? Math.max(0, comboText.x - parent.sideInset - keybindingsTab.tokens.space3)
             : parent.width * 0.36
-          text: bindingGroup.modelData.label
+          text: keybindingsTab.narrow && bindingGroup.modelData.narrowLabel || bindingGroup.modelData.label
           wrapMode: keybindingsTab.narrow ? Text.WordWrap : Text.NoWrap
           maximumLineCount: keybindingsTab.narrow ? 2 : 1
           elide: Text.ElideRight
@@ -129,8 +162,14 @@ Column {
           font.family: Style.font.family
           font.pixelSize: Style.font.body
         }
-        readonly property string comboLabel: keybindingsTab.narrow && bindingGroup.modelData.narrowCombo
-          ? bindingGroup.modelData.narrowCombo : bindingGroup.modelData.combo
+        readonly property string comboLabel: {
+          var row = bindingGroup.shortcuts
+          var others = row.others.length ? " (" + row.others.length + " changed)" : ""
+          if (bindingGroup.single) return Binds.display(row.members[0].combo)
+          // Keys after three modifiers leave no room for the label on a narrow line.
+          var gap = keybindingsTab.narrow && row.modifiers.length > 2 ? " +\n" : " + "
+          return row.modifiers.join(" + ") + gap + row.keys + others
+        }
         TextMetrics {
           id: comboMetrics
           // The widest line sets the width.
@@ -145,7 +184,7 @@ Column {
           width: keybindingsTab.narrow
             ? Math.min(Math.ceil(comboMetrics.advanceWidth), parent.width * 0.62)
             : parent.width * 0.39
-          x: keybindingsTab.narrow ? parent.width - parent.sideInset - width
+          x: keybindingsTab.narrow ? changeButton.x - keybindingsTab.tokens.space2 - width
             : Math.round((parent.width - width) / 2)
           anchors.verticalCenter: parent.verticalCenter
           horizontalAlignment: keybindingsTab.narrow ? Text.AlignRight : Text.AlignHCenter
@@ -161,24 +200,47 @@ Column {
           font.weight: Font.DemiBold
         }
         PanelUi.ActionButton {
-          visible: parent.conflicted && !keybindingsTab.narrow
+          id: changeButton
+          objectName: "bindingChange"
           anchors.right: parent.right
           anchors.rightMargin: parent.sideInset
           anchors.verticalCenter: parent.verticalCenter
-          widthFactor: 0.8
-          text: "Resolve"
-          bordered: true
-          accent: Commons.Color.urgent
-          foreground: Commons.Color.urgent
+          widthFactor: 0.5
+          // Bar portrait has no room for the word next to a long combo.
+          Binding on width { when: keybindingsTab.narrow; value: changeButton.height }
+          text: keybindingsTab.narrow ? "" : "Change"
+          iconText: keybindingsTab.narrow ? "󰏫" : ""
+          tooltipText: keybindingsTab.narrow ? "Change this shortcut" : ""
+          focusable: true
+          accent: parent.conflicted ? Commons.Color.urgent : Commons.Color.accent
+          foreground: parent.conflicted ? Commons.Color.urgent : Commons.Color.popups.text
           onClicked: {
-            var conflicts = keybindingsTab.conflictsFor(bindingGroup.modelData.ids)
-            if (conflicts.length) keybindingsTab.beginBindingEdit(conflicts[0])
+            var open = bindingGroup.editing || (bindingGroup.single && keybindingsTab.editingBindingId === bindingGroup.modelData.ids[0])
+            if (open) keybindingsTab.stopEditing()
+            else keybindingsTab.beginGroupEdit(bindingGroup.index)
           }
         }
       }
 
+      Loader {
+        active: bindingGroup.editing
+        visible: active
+        x: keybindingsTab.tokens.space3
+        width: parent.width - keybindingsTab.tokens.space3 * 2
+        sourceComponent: Keys.BindingEditor {
+          tab: keybindingsTab
+          fixedKeys: bindingGroup.single ? "" : bindingGroup.shortcuts.keys
+          others: bindingGroup.shortcuts.others.map(function(row) { return row.label + " keeps " + Binds.display(row.combo) + "." }).join(" ")
+        }
+      }
+      Item {
+        visible: bindingGroup.editing
+        width: 1
+        height: keybindingsTab.tokens.space2
+      }
+
       Repeater {
-        model: keybindingsTab.conflictsFor(bindingGroup.modelData.ids)
+        model: bindingGroup.conflicts
         delegate: Ui.BorderSurface {
           id: conflictRow
           required property var modelData
@@ -197,7 +259,7 @@ Column {
             spacing: keybindingsTab.tokens.space2
             Text {
               width: parent.width
-              text: conflictRow.modelData.combo + " is used by " + conflictRow.modelData.owners.join(", ")
+              text: Binds.display(conflictRow.modelData.combo) + " is used by " + conflictRow.modelData.owners.join(", ")
               wrapMode: Text.WordWrap
               color: Commons.Color.urgent
               font.family: Style.font.family
@@ -224,45 +286,11 @@ Column {
                 onClicked: keybindingsTab.service.approveBinding(conflictRow.modelData.combo)
               }
             }
-            Flow {
+            Loader {
+              active: keybindingsTab.editingBindingId === conflictRow.modelData.id
+              visible: active
               width: parent.width
-              visible: keybindingsTab.editingBindingId === conflictRow.modelData.id
-              spacing: keybindingsTab.tokens.space1
-              Repeater {
-                model: ["SUPER", "CTRL", "ALT", "SHIFT"]
-                delegate: PanelUi.ChoiceChip {
-                  required property string modelData
-                  text: modelData
-                  selected: !!keybindingsTab.editingModifiers[modelData]
-                  onClicked: keybindingsTab.toggleEditingModifier(modelData)
-                }
-              }
-              Keys.BindingKeyPicker {
-                value: keybindingsTab.editingKey
-                available: keybindingsTab.active
-                onPicked: function(key) { keybindingsTab.editingKey = key }
-              }
-            }
-            Row {
-              objectName: "bindingEditActions"
-              visible: keybindingsTab.editingBindingId === conflictRow.modelData.id
-              spacing: keybindingsTab.tokens.space2
-              x: keybindingsTab.narrow ? Math.round((parent.width - width) / 2) : 0
-              PanelUi.ActionButton {
-                widthFactor: 0.6
-                text: "Cancel"
-                bordered: true
-                foreground: Commons.Color.popups.text
-                onClicked: keybindingsTab.editingBindingId = ""
-              }
-              PanelUi.ActionButton {
-                widthFactor: 0.6
-                text: "Apply"
-                accent: Commons.Color.accent
-                background: Commons.Color.accent
-                foreground: Commons.Color.popups.background
-                onClicked: keybindingsTab.applyBindingEdit()
-              }
+              sourceComponent: Keys.BindingEditor { tab: keybindingsTab }
             }
           }
         }

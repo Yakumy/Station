@@ -1,4 +1,4 @@
-<!-- summary: Default combos, IPC methods, conflict sources and statuses, unbind rules, the key picker. -->
+<!-- summary: Default combos, IPC methods, conflict sources and statuses, unbind rules, changing a shortcut, the key picker. -->
 <!-- code: lib/keybindings/** -->
 # Keybindings
 
@@ -27,6 +27,31 @@ Rules for applying binds:
   and combos in `state.appliedBinds`.
 - Do not apply a combo with an unresolved conflict.
 - Apply once per configuration generation. A reload clears runtime binds.
+- A Station shortcut moved onto one of Omarchy's defaults unbinds that default too.
+- An approved number key is unbound by digit and by keycode. The user may have named it
+  either way, and Station always binds the keycode.
+
+## Change a shortcut
+
+Every row has a Change button, with or without a conflict. It is a pencil in Bar portrait.
+
+- `setBindings({ id: combo })` applies all its changes as one, and an empty combo restores
+  the default. It answers `ok`, `invalid` (no modifier, no key or an unknown id) or
+  `duplicate` (another Station action has the key, and both would fire). A refused change
+  saves nothing, and the editor stays open and says why.
+- A row of numbers or arrows changes its modifiers together and keeps its keys. A shortcut
+  that got its own key through a conflict card is left alone; the row counts it and the
+  editor names it. **Use default** resets the whole row.
+- `config.keybindings` holds only shortcuts that differ from the default. Number keys are
+  saved as `code:10…19`; a digit saved by 4.6.1 or older is read as its keycode.
+- Picking a key again drops its earlier approval, so a conflict asks again.
+- The row shows the shortcut in use, from `bindStatuses`, never a fixed text.
+- Omarchy's own bind on a key that Station leaves comes back at the next configuration
+  reload. Station does not force one.
+- The draft lives in `KeybindingsTab`, because a status update destroys conflict cards.
+  `BindingEditor.qml` is the only editor, and one is open at a time.
+
+## Conflicts
 
 Conflict sources, in order:
 

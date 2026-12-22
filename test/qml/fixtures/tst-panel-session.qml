@@ -51,7 +51,8 @@ Item {
     function setPanelTransferUntil(value) { panelTransferUntil = value; root.record("deadline", [value]) }
     function setRememberedTab(value) { rememberedTab = value; root.record("tab", [value]) }
     function acknowledgePanelEvacuation(serial, screen) { root.record("ack", [serial, screen]) }
-    function setBinding(id, combo) { root.record("binding", [id, combo]); return "ok" }
+    property string bindingResult: "ok"
+    function setBindings(changes) { root.record("binding", [changes]); return bindingResult }
     function applyDisplaySetting(name, key, value) { root.record("display", [name, key, value]); return "started" }
     function setWindowSetting(key, value) { root.record("window", [key, value]); return "ok" }
     function monitorBar(name) { return {height: 30} }
@@ -321,7 +322,7 @@ Item {
       root.editor.toggleEditingModifier("CTRL"); root.editor.editingKey = "K"
       root.editor.applyBindingEdit()
       compare(root.editor.editingBindingId, "")
-      compare(root.trace[root.trace.length - 1], ["binding", ["switch-1", "SUPER + CTRL + K"]])
+      compare(root.trace[root.trace.length - 1], ["binding", [{"switch-1": "SUPER + CTRL + K"}]])
       root.editor.beginBindingEdit(persistent.bindStatuses[0])
       var picker = findChild(root.editor, "captureKey")
       verify(picker !== null)
@@ -334,16 +335,75 @@ Item {
       root.editor = keyComponent.createObject(root)
       compare(root.editor.editingBindingId, ""); compare(count("binding"), commits)
     }
+    function row(index) { return findChildren(root.editor, "bindingChange")[index] }
+    function findChildren(node, name) {
+      var found = node.objectName === name ? [node] : []
+      for (var i = 0; i < node.children.length; i++) found = found.concat(findChildren(node.children[i], name))
+      return found
+    }
+    // Every shortcut can be changed with no conflict anywhere, and the page shows the result.
+    function test_changeAShortcutWithoutAConflict() {
+      persistent.bindingResult = "ok"
+      root.editor.active = true
+      compare(findChildren(root.editor, "bindingChange").length, 8)
+      compare(findChildren(root.editor, "bindingCombo")[0].text, "SUPER + 1 … 0")
+      compare(findChildren(root.editor, "bindingCombo")[3].text, "SUPER + CTRL + ←")
+
+      row(3).clicked()
+      compare(root.editor.editingBindingId, "go-left"); compare(root.editor.editingKey, "LEFT")
+      verify(!findChild(root.editor, "bindingDefault").visible)
+      findChild(root.editor, "modifierCTRL").clicked()
+      findChild(root.editor, "captureKey").parent.parent.picked("J")
+      findChild(root.editor, "bindingApply").clicked()
+      compare(root.trace[root.trace.length - 1], ["binding", [{"go-left": "SUPER + J"}]])
+      compare(root.editor.editingBindingId, "")
+
+      persistent.bindStatuses = [{id: "go-left", combo: "SUPER + J", status: "free", owners: []}]
+      compare(findChildren(root.editor, "bindingCombo")[3].text, "SUPER + J")
+      row(3).clicked()
+      verify(findChild(root.editor, "bindingDefault").visible)
+      findChild(root.editor, "bindingDefault").clicked()
+      compare(root.trace[root.trace.length - 1], ["binding", [{"go-left": ""}]])
+    }
+    function test_changeAWholeRowOfNumbers() {
+      persistent.bindingResult = "ok"
+      persistent.bindStatuses = [{id: "switch-3", combo: "SUPER + F3", status: "free", owners: []}]
+      compare(findChildren(root.editor, "bindingCombo")[0].text, "SUPER + 1 … 0 (1 changed)")
+      row(0).clicked()
+      compare(root.editor.editingGroup, 0)
+      verify(findChild(root.editor, "bindingEditNote").text.indexOf("Switch to station 3 keeps SUPER + F3.") === 0)
+      findChild(root.editor, "modifierALT").clicked()
+      findChild(root.editor, "bindingApply").clicked()
+      var changes = root.trace[root.trace.length - 1][1][0]
+      compare(Object.keys(changes).length, 9)
+      compare(changes["switch-1"], "SUPER + ALT + 1"); compare(changes["switch-10"], "SUPER + ALT + 0")
+      compare(changes["switch-3"], undefined)
+      compare(root.editor.editingGroup, -1)
+    }
+    function test_aRefusedChangeKeepsTheDraftAndSaysWhy() {
+      row(4).clicked()
+      persistent.bindingResult = "duplicate"
+      findChild(root.editor, "bindingApply").clicked()
+      compare(root.editor.editingBindingId, "go-right")
+      compare(findChild(root.editor, "bindingEditNote").text, "Another Station shortcut already uses this key.")
+      // Every other row can still be opened, and only one editor exists at a time.
+      row(0).clicked()
+      compare(findChildren(root.editor, "bindingApply").length, 1)
+      compare(findChild(root.editor, "bindingEditNote").text, "")
+      row(0).clicked()
+      compare(findChildren(root.editor, "bindingApply").length, 0)
+      persistent.bindingResult = "ok"
+    }
     function test_compositionPortsKeepArgumentsResultsAndBindings() {
       compare(displaysTabPort.applyDisplaySetting("B", "scale", 2), "started")
       compare(windowsTabPort.setWindowSetting("split", 65), "ok")
-      compare(keybindingsTabPort.setBinding("switch-1", "SUPER + K"), "ok")
+      compare(keybindingsTabPort.setBindings({"switch-1": "SUPER + K"}), "ok")
       persistent.bindStatuses = [{id: "switch-1", status: "conflict", combo: "SUPER + 1", owners: ["Personal"]}]
       compare(keybindingsTabPort.bindStatuses[0].status, "conflict")
       persistent.displayDraft = [{name: "B"}]
       compare(displaysTabPort.displayDraft[0].name, "B")
       root.service = null
-      compare(keybindingsTabPort.setBinding("switch-1", "K"), undefined)
+      compare(keybindingsTabPort.setBindings({"switch-1": "K"}), undefined)
       compare(displaysTabPort.displayDraft.length, 0)
     }
   }

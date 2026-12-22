@@ -46,8 +46,9 @@ Item {
       statuses.push({ combo: definition.combo, label: definition.label,
         id: definition.id, status: status.status, owners: status.owners })
       if (status.status !== "conflict") {
-        var copy = Object.assign({}, definition)
-        if (approved) copy.replacement = true
+        var copy = Object.assign({ approved: approved }, definition)
+        // Also for a shortcut moved onto one of Omarchy's defaults, or both would fire.
+        if (approved || status.status === "replacement") copy.replacement = true
         accepted.push(copy)
       }
     }
@@ -78,14 +79,13 @@ Item {
     return "ok"
   }
 
-  function setBinding(id, combo) {
-    var known = Binds.definitions().some(function(definition) { return definition.id === id })
-    var normalized = Binds.normalize(combo)
-    if (!known || !Binds.validCombo(normalized)) return "invalid"
-    var custom = Object.assign({}, config.keybindings)
-    custom[id] = normalized.replace(/\+/g, " + ")
-    updateConfig({ keybindings: custom,
-      approvedReplacements: config.approvedReplacements.filter(function(value) { return value !== normalized }) })
+  // { id: combo }, applied as one change; an empty combo restores the default.
+  function setBindings(changes) {
+    var result = Binds.edit(config.keybindings, changes)
+    if (result.error) return result.error
+    if (!result.changed.length) return "ok"
+    updateConfig({ keybindings: result.keybindings,
+      approvedReplacements: config.approvedReplacements.filter(function(value) { return result.changed.indexOf(value) === -1 }) })
     appliedGeneration = -1
     applyBinds()
     return "ok"

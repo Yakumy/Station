@@ -11,9 +11,10 @@ test('Station runtime has no native editable input or clipboard API, including h
   }
 });
 
-test('the conflict picker updates only the draft and consumes explicit activation', () => {
-  const source = readFileSync('lib/keybindings/KeybindingsTab.qml', 'utf8');
-  assert.match(source, /available: keybindingsTab\.active/);
-  assert.match(source, /onPicked: function\(key\) \{ .*\.editingKey = key \}/);
-  assert.match(source, /text: "Cancel"[\s\S]*?editingBindingId = ""/);
+test('the shortcut picker updates only the draft and consumes explicit activation', () => {
+  const source = readFileSync('lib/keybindings/BindingEditor.qml', 'utf8');
+  assert.match(source, /available: root\.tab\.active/);
+  assert.match(source, /onPicked: function\(key\) \{ root\.tab\.editingKey = key \}/);
+  assert.match(source, /text: "Cancel"\s+onClicked: root\.tab\.stopEditing\(\)/);
+  assert.match(source, /text: "Apply"[\s\S]*?onClicked: root\.tab\.applyBindingEdit\(\)/);
 });

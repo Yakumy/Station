@@ -51,7 +51,8 @@ FocusScope {
     Ui.Button {
       id: trigger
       objectName: "captureKey"
-      text: root.capturing ? "Press a key…" : (root.value || "Choose key")
+      height: Style.spacing.controlHeight
+      text: root.capturing ? "Press a key…" : (root.value ? "Key: " + root.value : "Choose key")
       tooltipText: root.notice || "Press the key alone; choose modifiers with the chips. Escape cancels."
       foreground: Commons.Color.popups.text
       bordered: true
@@ -61,6 +62,7 @@ FocusScope {
     }
     PanelUi.InlineDropdown {
       objectName: "specialKey"
+      anchors.verticalCenter: parent.verticalCenter
       prefix: "Special key"
       enabled: root.available
       options: ["ESCAPE", "TAB", "RETURN", "SPACE", "BACKSPACE", "DELETE",

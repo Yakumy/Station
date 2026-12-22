@@ -80,6 +80,7 @@ QtObject { function flat(color, width) { return {} } }
 Rectangle {
   property string text
   property string tooltipText
+  property string iconText
   property color foreground
   property color accent
   property color background

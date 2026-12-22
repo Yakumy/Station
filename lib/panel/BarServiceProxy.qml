@@ -72,7 +72,7 @@ QtObject {
   function showWorkspace(value, output) { return call("showWorkspace", [value, output]) }
   function setSetting(name, value) { return call("setSetting", [name, value]) }
   function setModeValue(mode, target) { return call("setModeValue", [mode, target]) }
-  function setBinding(id, combo) { return call("setBinding", [id, combo]) }
+  function setBindings(changes) { return call("setBindings", [changes]) }
   function approveBinding(combo) { return call("approveBinding", [combo]) }
   function setDisplayTransform(name, value) { return call("setDisplayTransform", [name, value]) }
   function setDisplayPosition(name, x, y) { return call("setDisplayPosition", [name, x, y]) }

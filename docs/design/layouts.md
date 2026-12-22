@@ -94,8 +94,9 @@ buttons) vertically. Wide drawers keep the message on the left and the buttons
 on the right. Every confirmation pair reads secondary then primary:
 Revert/Keep, Cancel/Apply.
 
-In Bar portrait, Keybindings rows keep the label on the left (wrapping to two
-lines) and right-align the combo. A long combo may wrap onto a second
-right-aligned line. Resolve is hidden there because the conflict card's Pick
-another key does the same thing; the combo turns `Color.urgent` instead. The
-conflict card's buttons stack centered.
+Every Keybindings row ends in a neutral Change button, `Color.urgent` while the row has a
+conflict. In Bar portrait it is a square pencil button, the label stays on the left
+(shortened or wrapped to two lines, never cut), and the combo is right-aligned beside the
+pencil. A combo with three modifiers puts its keys on a second line, and a conflicting
+one turns `Color.urgent`. The conflict card's buttons stack centered, and the editor's
+three buttons share one row.

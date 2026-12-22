@@ -202,7 +202,7 @@ Ui.Panel {
     id: keybindingsTabPort
     function approveBinding(combo) { return root.service ? root.service.approveBinding(combo) : undefined }
     readonly property var bindStatuses: root.service ? root.service.bindStatuses : []
-    function setBinding(id, combo) { return root.service ? root.service.setBinding(id, combo) : undefined }
+    function setBindings(changes) { return root.service ? root.service.setBindings(changes) : undefined }
   }
 
   QtObject {
