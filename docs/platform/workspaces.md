@@ -80,7 +80,7 @@ Dated sections are investigations, oldest first. A later one can supersede an ea
 ## Omarchy's workspace indicator with Station's numbering (2026-11-10)
 
 - [SRC] Omarchy 4.5 gives each monitor a block of ten workspace IDs, keyed by make, model
-  and serial, and records it in `~/.local/state/omarchy/monitor-workspaces` as
+  and serial, and records it in `~/.local/state/omarchy/monitors/workspaces` (4.5: `monitor-workspaces`) as
   `block<TAB>connector<TAB>identity`. The internal panel takes block 0 (1–10), the next
   monitor block 1 (11–20). An unplugged monitor keeps its line with an empty connector.
   `SUPER + n` runs `o.workspaces.focus(n, monitor)`, which shows block·10 + n.

@@ -66,12 +66,14 @@ Item {
   readonly property string parkedTogglePath: stateDir + "/internal-monitor-disable.parked"
   readonly property string workspaceAuthorityPath: Quickshell.env("HOME") + "/.local/state/omarchy/toggles/hypr/station-workspaces.lua"
   readonly property string colorTogglePath: Quickshell.env("HOME") + "/.local/state/omarchy/toggles/hypr/station-color.lua"
-  // Omarchy's record of each monitor's workspace block. Read only.
-  readonly property string omarchyBlocksPath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
-    + "/omarchy/monitor-workspaces"
+  readonly property string omarchyState: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/omarchy"
+  // Omarchy's record of each monitor's workspace block, and where 4.5 kept it. Read only.
+  readonly property string omarchyBlocksPath: omarchyState + "/monitors/workspaces"
+  readonly property string oldBlocksPath: omarchyState + "/monitor-workspaces"
+  property string omarchyBlocksText: ""
+  property string oldBlocksText: ""
   // The mode, position and scale chosen in Omarchy's display panel. Read only.
-  readonly property string panelSettingsPath: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state")
-    + "/omarchy/monitors/settings"
+  readonly property string panelSettingsPath: omarchyState + "/monitors/settings"
   property var omarchyBlocks: ({ byConnector: {}, taken: [] })
   // Repetitive is Omarchy's own numbering, so its reconcile runs.
   readonly property bool omarchyWorkspaces: Grid.blocked(workspaceMap)
@@ -839,9 +841,10 @@ Item {
   }
 
   // Connector -> block, and every block Omarchy has handed out, as its bar reads it.
-  function readOmarchyBlocks(text) {
+  // An upgraded Omarchy can leave the old file behind, so the new one wins.
+  function readOmarchyBlocks() {
     var next = { byConnector: {}, taken: [] }
-    String(text || "").split("\n").forEach(function(line) {
+    String(omarchyBlocksText || oldBlocksText).split("\n").forEach(function(line) {
       var fields = line.split("\t")
       var block = parseInt(fields[0], 10)
       if (fields.length < 3 || !/^[0-9]+$/.test(fields[0]) || block >= Grid.MAX_STATIONS) return
@@ -855,8 +858,16 @@ Item {
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: root.readOmarchyBlocks(text())
-    onLoadFailed: root.readOmarchyBlocks("")
+    onLoaded: { root.omarchyBlocksText = text(); root.readOmarchyBlocks() }
+    onLoadFailed: { root.omarchyBlocksText = ""; root.readOmarchyBlocks() }
+  }
+  FileView {
+    path: root.oldBlocksPath
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: { root.oldBlocksText = text(); root.readOmarchyBlocks() }
+    onLoadFailed: { root.oldBlocksText = ""; root.readOmarchyBlocks() }
   }
   onOmarchyBlocksChanged: if (started && state === "idle" && !Grid.equal(workspaceMap, targetMapping())) workspace.reconcile()
 

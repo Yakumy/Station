@@ -77,8 +77,9 @@ two outputs own 1–5 and 6–10. A Non-repetitive map saved before `owned` read
 consecutive blocks from its counts.
 
 Repetitive takes each output's block from Omarchy's
-`~/.local/state/omarchy/monitor-workspaces` (block, connector, identity per line), which
-Omarchy's indicator reads too. An output the file does not list gets the lowest block no
+`~/.local/state/omarchy/monitors/workspaces` (block, connector, identity per line), which
+Omarchy's indicator reads too. Omarchy 4.5 kept it at `~/.local/state/omarchy/monitor-workspaces`,
+which Station reads only when the new file is missing. An output the file does not list gets the lowest block no
 line holds, internal panels first, as Omarchy assigns it. A changed file re-plans the map.
 A Repetitive map saved without `blocks` still decodes with Station's IDs and migrates into
 the blocks.
