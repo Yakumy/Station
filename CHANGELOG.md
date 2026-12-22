@@ -1,3 +1,13 @@
+# 4.7.2 — Send windows out of the scratchpad again
+
+Saved settings stay as they are.
+
+- Move a window out of the scratchpad or the Quake console with `SUPER + SHIFT + n` and
+  `SUPER + SHIFT + ALT + n` again. On Hyprland 0.57 the keys did nothing. Reported by
+  @smarkson in #40, with the cause and a fix.
+- Leave a window in the scratchpad when Station finishes an interrupted monitor change.
+  On Hyprland 0.57 it could be moved back to its old station.
+
 # 4.7.1 — Keep each monitor's own resolution
 
 Saved settings stay as they are.
