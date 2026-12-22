@@ -1,3 +1,13 @@
+# 4.7.1 — Keep each monitor's own resolution
+
+Saved settings stay as they are.
+
+- Stop saving a resolution that a monitor only dropped to for a moment, such as 800x600 on
+  a laptop panel. Changing any display setting in that moment saved it for good.
+  Station now saves the resolution you chose, or a laptop panel's native one. A panel that
+  is already stuck needs its resolution picked once more in the Displays tab. Reported by
+  @nurfaizfoat in #35.
+
 # 4.7.0 — Change any shortcut
 
 Saved settings stay as they are.
