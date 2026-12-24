@@ -75,7 +75,9 @@ orientations, so a side change keeps an open panel; panels aligned to the bar's 
 a space between the monitor and a Pill, Solid or Blur bar;
 Station's own logo and indicator, which are not saved in the layout; no blur, shadow or mixed color
 in the removal animation; and no mist gradient behind a clear bar whose wallpaper cannot hold
-contrast, where the text keeps the theme color instead.
+contrast, where the text keeps the theme color instead; and an opt-in
+`bar.dragToMove: false` key in `shell.json` that disables bar drag-to-move and widget
+drag reordering while leaving default mouse dragging unchanged.
 
 ### Station's own widgets
 

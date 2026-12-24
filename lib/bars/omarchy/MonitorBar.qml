@@ -28,6 +28,9 @@ Item {
 
   // The omarchy-shell host injects omarchyPath from OMARCHY_PATH.
   property string omarchyPath: Quickshell.env("OMARCHY_PATH")
+  // Opt-in shell.json bar.dragToMove: false disables bar move and widget drag previews
+  // (for example on touchscreens where touch-to-pointer synthesis turns swipes into drags).
+  readonly property bool barDragEnabled: !barConfig || barConfig.dragToMove !== false
   // Injected by the host shell so bar slots can resolve enabled widgets.
   property var barWidgetRegistry: fallbackBarWidgetRegistry
   // Read-only registry view for third-party full bars; the built-in bar does
@@ -773,6 +776,7 @@ Item {
   }
 
   function beginBarMove(window) {
+    if (!barDragEnabled) return
     barMoveWindow = window
     barMoveScreen = window ? window.screen : null
     barMoveCandidate = position
@@ -1325,6 +1329,7 @@ Item {
   // length the section's layout gives it, which is whole pixels. Its panel
   // closes: placed when it opened, it wouldn't follow the widget anywhere.
   function beginBarDrag(sourceSlot, pressX, pressY) {
+    if (!barDragEnabled) return
     // A widget still poofing away is written out first, so the drag starts
     // from the layout as it will be.
     commitBarRemoval()
@@ -3078,11 +3083,11 @@ Item {
     readonly property real dragThreshold: Style.space(4)
 
     acceptedButtons: Qt.LeftButton
-    cursorShape: dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor
+    cursorShape: !root.barDragEnabled ? Qt.ArrowCursor : (dragging ? Qt.ClosedHandCursor : Qt.OpenHandCursor)
     pressAndHoldInterval: 200
 
     function startDrag(x, y) {
-      if (dragging) return
+      if (!root.barDragEnabled || dragging) return
       dragging = true
       root.beginBarMove(root.targetWindow(gestureArea))
       var scenePoint = gestureArea.mapToItem(null, x, y)
@@ -3882,7 +3887,7 @@ Item {
       }
 
       onPositionChanged: function(mouse) {
-        if (!canReorder || !(mouse.buttons & Qt.LeftButton)) return
+        if (!root.barDragEnabled || !canReorder || !(mouse.buttons & Qt.LeftButton)) return
 
         var distance = Math.abs(mouse.x - pressedX) + Math.abs(mouse.y - pressedY)
         if (distance >= dragThreshold) {
