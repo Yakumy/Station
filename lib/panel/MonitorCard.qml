@@ -9,6 +9,11 @@ Ui.BorderSurface {
   required property var layout
   required property var modelData
   property bool isSelected: false
+  readonly property bool vimFocusable: !!layout && layout.selectedDisplayName !== undefined
+  function vimActivate() {
+    if (layout && modelData && typeof layout.displaySelected === "function")
+      layout.displaySelected(String(modelData.name))
+  }
   property bool outputEnabled: true
   // Where a drag holds it, away from its place.
   property real offsetX: 0

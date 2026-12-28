@@ -7,6 +7,7 @@ import qs.Commons as Commons
 // itself uses the host's popup/selection tokens, like Ui.Dropdown.
 Item {
   id: root
+  property bool vimFocusable: true
   property string prefix: ""
   property string value: ""
   property var options: []
@@ -20,6 +21,38 @@ Item {
   signal picked(string value)
 
   function open() { if (!menu.opened) menu.open() }
+  function vimActivate() { if (enabled) menu.opened ? menu.close() : menu.open() }
+  function vimStep(delta, coarse) {
+    if (!enabled || !options.length || !(delta < 0 || delta > 0)) return
+    var current = -1
+    for (var i = 0; i < options.length; i++)
+      if (optionValue(options[i]) === value) current = i
+    var target = current
+    var remaining = coarse ? Math.max(1, Math.round(options.length / 5)) : 1
+    if (target < 0) {
+      target = delta > 0 ? -1 : options.length
+      while (target + (delta > 0 ? 1 : -1) >= 0 && target + (delta > 0 ? 1 : -1) < options.length) {
+        target += delta > 0 ? 1 : -1
+        if (optionEnabled(options[target])) break
+      }
+      if (target < 0 || target >= options.length || !optionEnabled(options[target])) return
+    } else {
+      while (remaining > 0) {
+        var candidate = target + (delta > 0 ? 1 : -1)
+        while (candidate >= 0 && candidate < options.length && !optionEnabled(options[candidate]))
+          candidate += delta > 0 ? 1 : -1
+        if (candidate < 0 || candidate >= options.length) break
+        target = candidate
+        remaining--
+      }
+    }
+    if (target === current) return
+    var next = optionValue(options[target])
+    var previous = root.value
+    root.value = next
+    root.picked(next)
+    if (next !== previous) root.changed(next)
+  }
 
   function optionValue(option) { return String(option && typeof option === "object" ? option.value : option) }
   function optionLabel(option) { return String(option && typeof option === "object" ? option.label : option) }
@@ -82,10 +115,20 @@ Item {
       boundsBehavior: Flickable.StopAtBounds
       model: root.options
       currentIndex: -1
+      property double pendingGAt: 0
       Keys.onPressed: function(event) {
-        if (event.key === Qt.Key_Down) { currentIndex = Math.min(count - 1, currentIndex + 1); event.accepted = true }
-        else if (event.key === Qt.Key_Up) { currentIndex = Math.max(0, currentIndex - 1); event.accepted = true }
-        else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+        if (event.key === Qt.Key_Escape) { menu.close(); event.accepted = true }
+        else if (event.key === Qt.Key_Down || event.text === "j") {
+          currentIndex = Math.min(count - 1, currentIndex + 1); event.accepted = true
+        } else if (event.key === Qt.Key_Up || event.text === "k") {
+          currentIndex = Math.max(0, currentIndex - 1); event.accepted = true
+        } else if (event.text === "g") {
+          if (Date.now() - pendingGAt < 500) { currentIndex = 0; pendingGAt = 0 }
+          else pendingGAt = Date.now()
+          event.accepted = true
+        } else if (event.text === "G") {
+          currentIndex = Math.max(0, count - 1); event.accepted = true
+        } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
           if (currentIndex >= 0) choose(currentIndex)
           event.accepted = true
         }

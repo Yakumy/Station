@@ -42,6 +42,7 @@ test('panel keeps the reference layout inside a fixed viewport', () => {
   assert.doesNotMatch(displays, /service\.previewLayout\(\)/);
   assert.match(bindings, /bindingGroups/);
   assert.match(settings, /label: "Show Omarchy Display Icon"/);
+  assert.match(settings, /objectName: "vimModeToggle"[\s\S]*?label: "Vim mode"[\s\S]*?setSetting\("vimMode", !checked\)/);
   assert.match(settings, /label: "Show Omarchy default workspace indicator"[\s\S]*?!settingsTab\.service\.config\.hideNative[\s\S]*?workspaceWidgetEnabled !== false[\s\S]*?setSetting\("hideNative", checked\)/);
   assert.match(settings, /displayWidgetEnabled !== false/);
   assert.match(settings, /setSetting\("hideDisplay", checked\)/);
@@ -148,7 +149,7 @@ test('popout owner closes through root, never through the KeyboardPanel id', () 
   assert.doesNotMatch(owner[1], /\bpanel\b/);
 
   // Escape and Tab must stay wired to the panel lifecycle.
-  assert.match(panel, /onCloseRequested:\s*root\.close\(\)/);
+  assert.match(panel, /onCloseRequested:\s*root\.requestPanelClose\(\)/);
   assert.match(panel, /focusTarget:\s*keyCatcher/);
 });
 

@@ -58,6 +58,8 @@ FocusScope {
       bordered: true
       focusable: true
       enabled: root.available
+      property bool vimFocusable: true
+      function vimActivate() { root.startCapture() }
       onClicked: root.startCapture()
     }
     PanelUi.InlineDropdown {

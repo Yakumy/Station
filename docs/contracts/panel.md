@@ -39,8 +39,23 @@ kind, which does not inject the `anchorItem` and `bar` that `KeyboardPanel` requ
   Station header from its wheel-scrollable tab rail; no scrollbar is visible. Its action
   drawer alone adds card height while Keep/Revert or Cancel/Apply is needed. Portrait drawers are 72 scaled units high (the sum of both divider gaps). Buttons are horizontally centered. A message sits under them in caption type, at most two lines, and the buttons and message are vertically centered together. `lib/panel/ActionDrawer.qml` owns every feature drawer and the preview strip, and positions its children with `x`/`y` only: switching anchors at runtime once left Keep unpainted in a live portrait preview. Keybindings rows keep the label on the left and right-align the combo beside a pencil button; a conflict is shown in the combo and pencil color, the conflict card's choices stack centered, and Cancel/Use default/Apply sit centered under the editor. Center landscape
   uses the output's full-screen card and stays clear of the bar on small screens.
-- Settings holds the two Show switches, panel style,
+- Settings holds the two Show switches, the **Vim mode** switch, panel style,
   and the installed version. Compact mode and open apps are on the Workspaces tab.
+- Vim mode is off by default and saved as `vimMode`. It is a panel-only keyboard layer:
+  the panel keeps focus on its key catcher and paints one focus ring around the selected
+  control, clipped to the scroll viewport and hidden while a key capture or the wallpaper
+  picker owns the keys. `j`/`k` or Up/Down select the next/previous control in the active
+  tab and scroll it into view; `h`/`l` or Left/Right step the selected slider or dropdown
+  and do nothing on a control with no horizontal step. `H`/`L` take a coarse slider step,
+  `0`/`$` choose the minimum/maximum, `gg`/`G` choose the first/last control, Ctrl+d/u
+  scroll half a page, Ctrl+f/b scroll a full page, `gt`/`gT` move to
+  the next/previous tab, Enter/Space activate, Escape cancels a pending `g` before it
+  closes the panel (`q` still closes), and the dropdown popups accept `gg`/`G` beside
+  `j`/`k`. Every tab change, including a tab picked with the mouse or Tab, resets the
+  selection to the first control of the new page; the previous page's target is never
+  kept. A focused toggle activates with Space or Enter, a button activates, a slider
+  steps, a dropdown steps or opens, and a monitor card selects its display. With Vim
+  mode off, the existing `q`, Escape, Tab and arrow behavior is unchanged.
 ## Workspaces tab
 
 - The Workspaces tab's monitor positions are fixed: no monitor drag and no selection,

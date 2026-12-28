@@ -11,6 +11,7 @@ import "." as PanelUi
 // host menu gives no sign that more options are reachable by scrolling.
 Item {
   id: root
+  property bool vimFocusable: true
   property string label: ""
   property string value: ""
   property var options: []
@@ -29,6 +30,20 @@ Item {
   function open() { popup.open() }
   function close() { popup.close() }
   function toggle() { popup.opened ? popup.close() : popup.open() }
+  function vimActivate() { if (enabled) toggle() }
+  function vimStep(delta, coarse) {
+    if (!enabled || !options.length || !(delta < 0 || delta > 0)) return
+    var current = -1
+    for (var i = 0; i < options.length; i++)
+      if (optionValue(options[i]) === value) current = i
+    var amount = coarse ? Math.max(1, Math.round(options.length / 5)) : 1
+    var next = current < 0 ? (delta > 0 ? 0 : options.length - 1)
+      : Math.max(0, Math.min(options.length - 1, current + (delta > 0 ? amount : -amount)))
+    if (next === current) return
+    var nextValue = optionValue(options[next])
+    value = nextValue
+    changed(nextValue)
+  }
 
   signal changed(string value)
   signal hovered(bool isHovered)
@@ -166,6 +181,7 @@ Item {
             boundsBehavior: Flickable.StopAtBounds
             model: root.options
             currentIndex: -1
+            property double pendingGAt: 0
 
             Keys.priority: Keys.BeforeItem
             Keys.onPressed: function(event) {
@@ -175,6 +191,15 @@ Item {
                 event.accepted = true
               } else if (event.key === Qt.Key_Up || event.text === "k") {
                 optionList.currentIndex = Math.max(0, optionList.currentIndex - 1)
+                event.accepted = true
+              } else if (event.text === "g") {
+                if (Date.now() - optionList.pendingGAt < 500) {
+                  optionList.currentIndex = 0
+                  optionList.pendingGAt = 0
+                } else optionList.pendingGAt = Date.now()
+                event.accepted = true
+              } else if (event.text === "G") {
+                optionList.currentIndex = Math.max(0, root.options.length - 1)
                 event.accepted = true
               } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
                 optionList.selectCurrent(); event.accepted = true

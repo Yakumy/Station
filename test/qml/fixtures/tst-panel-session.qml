@@ -328,8 +328,10 @@ Item {
       verify(picker !== null)
       // The actual picker lives inside its FocusScope, and closes capture when tab activation ends.
       var scope = picker.parent.parent
-      scope.startCapture(); verify(scope.capturing)
-      root.editor.active = false; verify(!scope.capturing)
+      scope.startCapture(); verify(scope.capturing); verify(root.editor.capturing)
+      scope.stopCapture(); verify(!scope.capturing); verify(!root.editor.capturing)
+      scope.startCapture(); verify(scope.capturing); verify(root.editor.capturing)
+      root.editor.active = false; verify(!scope.capturing); verify(!root.editor.capturing)
       root.editor.destroy(); wait(0)
       var commits = count("binding")
       root.editor = keyComponent.createObject(root)

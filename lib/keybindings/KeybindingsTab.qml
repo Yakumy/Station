@@ -11,6 +11,13 @@ Column {
   required property var tokens
   required property var service
   property bool active: false
+  property var capturingEditors: []
+  readonly property bool capturing: capturingEditors.length > 0
+  function setEditorCapturing(editor, active) {
+    var next = capturingEditors.filter(function(item) { return item && item !== editor })
+    if (active) next.push(editor)
+    capturingEditors = next
+  }
   // Bar portrait: the combo and a pencil sit on the right of the label's row, and every
   // button row is centered.
   property bool narrow: false

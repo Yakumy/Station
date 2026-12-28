@@ -18,7 +18,9 @@ Column {
   component PlainToggleRow: Item {
     property string label: ""
     property bool checked: false
+    property bool vimFocusable: true
     signal clicked()
+    function vimActivate() { if (enabled) clicked() }
 
     width: settingsTab.width - settingsTab.inset * 2
     x: settingsTab.inset
@@ -86,6 +88,20 @@ Column {
     foreground: Commons.Color.popups.text
   }
 
+  PlainToggleRow {
+    objectName: "vimModeToggle"
+    label: "Vim mode"
+    checked: !!settingsTab.service && settingsTab.service.config.vimMode === true
+    onClicked: if (settingsTab.service)
+      settingsTab.service.setSetting("vimMode", !checked)
+  }
+  Item { width: 1; height: settingsTab.tokens.space2 }
+  Ui.PanelSeparator {
+    width: settingsTab.width - settingsTab.inset * 2
+    x: settingsTab.inset
+    foreground: Commons.Color.popups.text
+  }
+
   Item {
     width: settingsTab.width - settingsTab.inset * 2
     x: settingsTab.inset
@@ -124,6 +140,21 @@ Column {
         { value: "center-landscape", label: "Center landscape" }
       ]
       foreground: settingsTab.tokens.textPrimary
+      property bool vimFocusable: true
+      function vimActivate() { popupOpen ? close() : open() }
+      function vimStep(delta, coarse) {
+        if (!enabled || !options.length || !(delta < 0 || delta > 0)) return
+        var current = -1
+        for (var i = 0; i < options.length; i++)
+          if (String(options[i].value) === String(value)) current = i
+        var amount = coarse ? Math.max(1, Math.round(options.length / 5)) : 1
+        var next = current < 0 ? (delta > 0 ? 0 : options.length - 1)
+          : Math.max(0, Math.min(options.length - 1, current + (delta > 0 ? amount : -amount)))
+        if (next === current) return
+        var nextValue = String(options[next].value)
+        value = nextValue
+        changed(nextValue)
+      }
       onChanged: function(value) {
         if (settingsTab.service) settingsTab.service.setSetting("panelPosition", value)
       }
@@ -165,6 +196,8 @@ Column {
         foreground: settingsTab.tokens.textDim
         hoverColor: settingsTab.tokens.textPrimary
         focusable: true
+        property bool vimFocusable: true
+        function vimActivate() { if (enabled) clicked() }
         onClicked: Qt.openUrlExternally("https://github.com/Yakumy/Station")
       }
       Text {
