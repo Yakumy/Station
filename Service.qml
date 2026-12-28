@@ -608,6 +608,12 @@ Item {
       leases.displayVisibilityChanged(config.hideDisplay)
       return "ok"
     }
+    if (name === "vimMode") {
+      config.vimMode = !!value
+      config = Object.assign({}, config)
+      store.saveConfig()
+      return "ok"
+    }
     if (name === "panelPosition") {
       if (["bar-landscape", "bar-portrait", "center-landscape"].indexOf(value) === -1) return "invalid"
       config.panelPosition = value

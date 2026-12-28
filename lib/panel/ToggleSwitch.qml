@@ -9,6 +9,8 @@ Item {
   property bool checked: false
   property bool busy: false
   property bool interactive: true
+  readonly property bool vimFocusable: interactive
+  function vimActivate() { if (interactive && !busy) toggled() }
   property color foreground: Qt.darker(Commons.Color.popups.text, 1.4)
   property color accent: Commons.Color.accent
   readonly property bool mirrored: LayoutMirroring.enabled

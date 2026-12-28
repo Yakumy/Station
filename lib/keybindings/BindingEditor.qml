@@ -10,6 +10,9 @@ import "../panel" as PanelUi
 Column {
   id: root
   required property var tab
+  property bool capturing: false
+  onCapturingChanged: if (root.tab && root.tab.setEditorCapturing) root.tab.setEditorCapturing(root, capturing)
+  Component.onDestruction: if (root.tab && root.tab.setEditorCapturing) root.tab.setEditorCapturing(root, false)
   // A row of numbers or arrows changes its modifiers together and keeps its keys.
   property string fixedKeys: ""
   // Shortcuts of the row that have a key of their own, which the change leaves alone.
@@ -41,9 +44,12 @@ Column {
       font.weight: Font.DemiBold
     }
     Keys.BindingKeyPicker {
+      id: picker
       visible: root.fixedKeys === ""
       value: Binds.display(root.tab.editingKey)
       available: root.tab.active
+      onCapturingChanged: root.capturing = visible && capturing
+      onVisibleChanged: root.capturing = visible && capturing
       onPicked: function(key) { root.tab.editingKey = key }
     }
   }

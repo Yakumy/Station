@@ -4,6 +4,7 @@ import qs.Ui as Ui
 import qs.Commons
 import qs.Commons as Commons
 import "Tabs.js" as Tabs
+import "Vim.js" as Vim
 import "PanelPosition.js" as PanelPosition
 import "../bars" as Bars
 import "../displays" as Displays
@@ -60,8 +61,307 @@ Ui.Panel {
   function buildShownTab() {
     if (opened && Tabs.validIndex(selectedTab)) builtTabs |= 1 << selectedTab
   }
-  onOpenedChanged: buildShownTab()
-  onSelectedTabChanged: buildShownTab()
+  // Opt-in keyboard layer. The key catcher keeps Qt focus and this controller
+  // paints one focus ring around the current control, so every tab uses the
+  // same Vim navigation without moving focus into hidden controls.
+  readonly property bool vimMode: !!service && !!service.config && service.config.vimMode === true
+  property var vimTargets: []
+  property var vimTarget: null
+  property int vimIndex: -1
+  property int vimRevision: 0
+  property bool vimPendingG: false
+  property int vimTabSerial: 0
+  readonly property bool vimInputBlocked: {
+    if (root.selectedTab === Tabs.index("keybindings") && keybindingsTab.item
+        && keybindingsTab.item.capturing === true) return true
+    if (root.selectedTab === Tabs.index("wallpaper") && wallpaperTab.item
+        && wallpaperTab.item.picker !== "") return true
+    return false
+  }
+  Timer {
+    id: vimPrefixTimer
+    interval: 600
+    onTriggered: root.vimPendingG = false
+  }
+  onOpenedChanged: {
+    buildShownTab()
+    if (opened) root.vimResetForTab()
+    else root.vimClear()
+  }
+  onSelectedTabChanged: {
+    buildShownTab()
+    if (root.opened) root.vimResetForTab()
+    else root.vimClear()
+  }
+  onVimModeChanged: if (root.opened) {
+    if (root.vimMode) root.vimResetForTab()
+    else root.vimClear()
+  }
+  function activeTabItem() {
+    switch (root.selectedTab) {
+    case Tabs.index("displays"): return displaysTab.item
+    case Tabs.index("workspaces"): return workspacesTab.item
+    case Tabs.index("bar"): return barTab.item
+    case Tabs.index("windows"): return windowsTab.item
+    case Tabs.index("color"): return colorTab.item
+    case Tabs.index("wallpaper"): return wallpaperTab.item
+    case Tabs.index("keybindings"): return keybindingsTab.item
+    case Tabs.index("settings"): return settingsTab.item
+    default: return null
+    }
+  }
+  function vimItemUsable(item) {
+    if (!item || item.width <= 0 || item.height <= 0) return false
+    var node = item
+    while (node && node !== root) {
+      if (node.visible === false || node.enabled === false) return false
+      node = node.parent
+    }
+    return true
+  }
+  function vimWalk(item, list, visited) {
+    if (!item || visited.indexOf(item) !== -1) return
+    visited.push(item)
+    if (item.vimFocusable === true && root.vimItemUsable(item)) list.push(item)
+    var children = item.children || []
+    for (var i = 0; i < children.length; i++) root.vimWalk(children[i], list, visited)
+  }
+  function vimSyncTargets(reset) {
+    var item = root.activeTabItem()
+    var list = []
+    if (item) root.vimWalk(item, list, [])
+    var current = root.vimTarget
+    if (reset || !current || list.indexOf(current) === -1) {
+      if (!list.length) {
+        root.vimIndex = -1
+        root.vimTarget = null
+      } else {
+        var index = reset ? 0 : Vim.clampIndex(root.vimIndex < 0 ? 0 : root.vimIndex, list.length)
+        root.vimIndex = index
+        root.vimTarget = list[index]
+      }
+    } else {
+      root.vimIndex = list.indexOf(current)
+    }
+    root.vimTargets = list
+    root.vimRevision++
+    return list
+  }
+  function vimClear() {
+    root.vimTabSerial++
+    root.vimPendingG = false
+    vimPrefixTimer.stop()
+    root.vimTargets = []
+    root.vimTarget = null
+    root.vimIndex = -1
+    root.vimRevision++
+  }
+  function vimResetForTab() {
+    root.vimTabSerial++
+    root.vimPendingG = false
+    vimPrefixTimer.stop()
+    root.vimTargets = []
+    root.vimTarget = null
+    root.vimIndex = 0
+    if (!root.vimMode) { root.vimRevision++; return }
+    root.vimSyncTargets(true)
+    if (root.vimTarget) root.vimReveal(root.vimTarget)
+    var serial = root.vimTabSerial
+    Qt.callLater(function() {
+      if (serial !== root.vimTabSerial || !root.vimMode || !root.opened) return
+      root.vimSyncTargets(false)
+      if (root.vimTarget) root.vimReveal(root.vimTarget)
+    })
+  }
+  function vimScrollerFor(item) {
+    var node = item ? item.parent : null
+    while (node && node !== root) {
+      if (typeof node.contentY === "number" && typeof node.contentHeight === "number"
+          && typeof node.height === "number" && node.contentHeight > node.height + 0.5) return node
+      node = node.parent
+    }
+    return null
+  }
+  function vimIsInside(item, ancestor) {
+    var node = item
+    while (node) {
+      if (node === ancestor) return true
+      node = node.parent
+    }
+    return false
+  }
+  function vimRevealOne(item, flick) {
+    if (!flick || flick.contentHeight <= flick.height + 0.5) return
+    var pos = item.mapToItem(flick, 0, 0)
+    var pad = Math.min(Style.space(8), Math.floor(flick.height / 4))
+    var max = Math.max(0, flick.contentHeight - flick.height)
+    if (pos.y < pad)
+      flick.contentY = Math.max(0, Math.min(max, flick.contentY + pos.y - pad))
+    else if (pos.y + item.height > flick.height - pad)
+      flick.contentY = Math.max(0, Math.min(max, flick.contentY + pos.y + item.height - flick.height + pad))
+  }
+  function vimReveal(item) {
+    if (!item) return
+    var node = item.parent
+    while (node && node !== root) {
+      if (typeof node.contentY === "number" && typeof node.contentHeight === "number"
+          && typeof node.height === "number") root.vimRevealOne(item, node)
+      node = node.parent
+    }
+    root.vimRevision++
+  }
+  function vimSelect(index) {
+    var length = root.vimTargets.length
+    if (!length) return false
+    var nextIndex = Vim.clampIndex(index, length)
+    if (nextIndex < 0) return false
+    var next = root.vimTargets[nextIndex]
+    var changed = root.vimTarget !== next
+    root.vimIndex = nextIndex
+    root.vimTarget = next
+    root.vimReveal(next)
+    root.vimRevision++
+    return changed
+  }
+  function vimMoveBy(delta) {
+    root.vimSyncTargets(false)
+    var length = root.vimTargets.length
+    if (!length) return false
+    var current = root.vimTarget ? root.vimTargets.indexOf(root.vimTarget) : root.vimIndex
+    if (current < 0) current = 0
+    var next = Vim.clampIndex(current + delta, length)
+    if (next === current) {
+      if (root.vimTarget) root.vimReveal(root.vimTarget)
+      return true
+    }
+    root.vimSelect(next)
+    return true
+  }
+  function vimGoEdge(last) {
+    root.vimSyncTargets(false)
+    if (!root.vimTargets.length) return false
+    root.vimSelect(last ? root.vimTargets.length - 1 : 0)
+    return true
+  }
+  function vimStepCurrent(delta, coarse) {
+    var target = root.vimTarget
+    if (!target || typeof target.vimStep !== "function") return false
+    target.vimStep(delta, !!coarse)
+    root.vimRevision++
+    return true
+  }
+  function vimSetExtreme(which) {
+    var target = root.vimTarget
+    if (!target || typeof target.vimSetExtreme !== "function") return false
+    target.vimSetExtreme(which)
+    root.vimRevision++
+    return true
+  }
+  function vimActivateCurrent() {
+    var target = root.vimTarget
+    if (!target || typeof target.vimActivate !== "function") return false
+    root.vimCancelPrefix()
+    target.vimActivate()
+    root.vimRevision++
+    if (!root.vimMode) return true
+    root.vimSyncTargets(false)
+    if (root.vimTarget) root.vimReveal(root.vimTarget)
+    Qt.callLater(function() {
+      if (!root.vimMode || !root.opened) return
+      root.vimSyncTargets(false)
+      if (root.vimTarget) root.vimReveal(root.vimTarget)
+    })
+    return true
+  }
+  function vimPage(direction, full) {
+    root.vimSyncTargets(false)
+    if (!root.vimTarget) return false
+    var flick = root.vimScrollerFor(root.vimTarget)
+    if (!flick && tabScroll.contentItem && typeof tabScroll.contentItem.contentY === "number"
+        && tabScroll.contentHeight > tabScroll.height + 0.5) flick = tabScroll.contentItem
+    if (!flick) return root.vimMoveBy(direction * (full ? 10 : 5))
+    var max = Math.max(0, flick.contentHeight - flick.height)
+    var before = flick.contentY
+    var targetY = Math.max(0, Math.min(max, before + direction * flick.height * (full ? 1 : 0.5)))
+    if (Math.abs(targetY - before) < 0.5) return false
+    flick.contentY = targetY
+    var proposal = -1
+    for (var i = 0; i < root.vimTargets.length; i++) {
+      var target = root.vimTargets[i]
+      if (flick !== tabScroll.contentItem && !root.vimIsInside(target, flick)) continue
+      var pos = target.mapToItem(flick, 0, 0)
+      if (pos.y + target.height > 1 && pos.y < flick.height - 1) {
+        if (direction > 0) { proposal = i; break }
+        proposal = i
+      }
+    }
+    if (proposal >= 0) root.vimSelect(proposal)
+    else root.vimRevision++
+    return true
+  }
+  function vimCancelPrefix() {
+    if (!root.vimPendingG) return
+    root.vimPendingG = false
+    vimPrefixTimer.stop()
+  }
+  function vimTextKey(text, modifiers) {
+    if (!text || text.length !== 1) return
+    if (modifiers & Qt.ControlModifier) {
+      root.vimCancelPrefix()
+      var control = String(text).toLowerCase()
+      if (control === "d") root.vimPage(1, false)
+      else if (control === "u") root.vimPage(-1, false)
+      else if (control === "f") root.vimPage(1, true)
+      else if (control === "b") root.vimPage(-1, true)
+      return
+    }
+    if (modifiers & (Qt.AltModifier | Qt.MetaModifier)) return
+    if (root.vimPendingG) {
+      root.vimCancelPrefix()
+      if (text === "g") { root.vimGoEdge(false); return }
+      if (text === "t") { root.selectedTab = Tabs.next(root.selectedTab, 1); return }
+      if (text === "T") { root.selectedTab = Tabs.next(root.selectedTab, -1); return }
+    }
+    if (text === "g") {
+      root.vimPendingG = true
+      vimPrefixTimer.restart()
+    } else if (text === "G") root.vimGoEdge(true)
+    else if (text === "H") root.vimStepCurrent(-1, true)
+    else if (text === "L") root.vimStepCurrent(1, true)
+    else if (text === "0") root.vimSetExtreme("min")
+    else if (text === "$") root.vimSetExtreme("max")
+    else if (text === "q" || text === "Q") root.close()
+  }
+  function requestPanelClose() {
+    if (root.vimMode && root.vimPendingG) {
+      root.vimPendingG = false
+      vimPrefixTimer.stop()
+      return
+    }
+    root.close()
+  }
+  function vimViewportRect(relativeTo) {
+    var revision = root.vimRevision
+    var width = tabScroll.width
+    var height = tabScroll.height
+    var scroll = tabScroll.contentItem ? tabScroll.contentItem.contentY : 0
+    if (revision < 0 || scroll < -1e12) return { x: 0, y: 0, width: 0, height: 0 }
+    var point = tabScroll.mapToItem(relativeTo, 0, 0)
+    return { x: point.x, y: point.y, width: width, height: height }
+  }
+  function vimTargetRect(relativeTo) {
+    var revision = root.vimRevision
+    var target = root.vimTarget
+    var scroll = tabScroll.contentItem ? tabScroll.contentItem.contentY : 0
+    if (!target) return { x: 0, y: 0, width: 0, height: 0 }
+    var x = target.x
+    var y = target.y
+    var width = target.width
+    var height = target.height
+    if (revision < 0 || scroll < -1e12 || x < -1e12 || y < -1e12) return { x: 0, y: 0, width: 0, height: 0 }
+    var point = target.mapToItem(relativeTo, 0, 0)
+    return { x: point.x, y: point.y, width: width, height: height }
+  }
   function tabBuilt(id) { return (builtTabs & (1 << Tabs.index(id))) !== 0 }
 
   // Station design tokens (docs/design-system.md). Component code reads
@@ -409,19 +709,31 @@ Ui.Panel {
     Ui.PanelKeyCatcher {
       id: keyCatcher
       anchors.fill: parent
-      onCloseRequested: root.close()
+      blocked: root.vimInputBlocked
+      onCloseRequested: root.requestPanelClose()
       onMoveRequested: function(dx, dy) {
+        if (root.vimMode) {
+          root.vimCancelPrefix()
+          if (dy) root.vimMoveBy(dy > 0 ? 1 : -1)
+          else if (dx) root.vimStepCurrent(dx > 0 ? 1 : -1, false)
+          return
+        }
         if (dy && tabScroll.contentItem) {
           var limit = Math.max(0, tabScroll.contentHeight - tabScroll.height)
           tabScroll.contentItem.contentY = Math.max(0,
             Math.min(limit, tabScroll.contentItem.contentY + dy * panelTokens.controlHeight))
         }
       }
+      onActivateRequested: function(modifiers) {
+        if (root.vimMode) root.vimActivateCurrent()
+      }
       onTabRequested: function(direction) {
+        root.vimCancelPrefix()
         root.selectedTab = Tabs.next(root.selectedTab, direction)
       }
       // Plain q closes the panel while it has focus.
       onTextKey: function(text, modifiers) {
+        if (root.vimMode) { root.vimTextKey(text, modifiers); return }
         if (modifiers & (Qt.ShiftModifier | Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier)) return
         if (text === "q" || text === "Q") root.close()
       }
@@ -559,6 +871,34 @@ Ui.Panel {
             && root.selectedTab !== Tabs.index("displays")
           tokens: panelTokens
           service: displaysTabPort
+        }
+      }
+
+      // The focus ring is clipped to the scroll viewport and follows the
+      // selected control after every tab change, scroll and layout update.
+      Item {
+        id: vimFocusOverlay
+        objectName: "vimFocusOverlay"
+        z: 100
+        visible: root.vimMode && root.opened && !root.vimInputBlocked && root.vimTarget !== null
+        clip: true
+        readonly property var viewport: root.vimViewportRect(keyCatcher)
+        readonly property var targetRect: root.vimTargetRect(keyCatcher)
+        x: viewport.x
+        y: viewport.y
+        width: Math.max(0, viewport.width)
+        height: Math.max(0, viewport.height)
+        Ui.BorderSurface {
+          objectName: "vimFocusRing"
+          readonly property real pad: Style.space(2)
+          x: vimFocusOverlay.targetRect.x - vimFocusOverlay.x - pad
+          y: vimFocusOverlay.targetRect.y - vimFocusOverlay.y - pad
+          width: Math.max(0, vimFocusOverlay.targetRect.width + pad * 2)
+          height: Math.max(0, vimFocusOverlay.targetRect.height + pad * 2)
+          visible: vimFocusOverlay.targetRect.width > 0 && vimFocusOverlay.targetRect.height > 0
+          color: "transparent"
+          borderSpec: Border.controlSpec("focus", Commons.Color.popups.text, Commons.Color.accent)
+          radius: Style.cornerRadius
         }
       }
     }
